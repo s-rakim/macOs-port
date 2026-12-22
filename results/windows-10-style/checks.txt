@@ -1,12 +1,12 @@
 **********************
 PowerShell transcript start
-Start time: 20261222020806
+Start time: 20261222021811
 Username: runnervm4wwbs\runneradmin
 RunAs User: runnervm4wwbs\runneradmin
 Configuration Name: 
 Machine: runnervm4wwbs (Microsoft Windows NT 10.0.20348.0)
-Host Application: C:\Program Files\PowerShell\7\pwsh.dll -command . 'D:\a\_temp\d4a7b7e0-eb1b-4f14-8724-6e60596fefa8.ps1'
-Process ID: 6312
+Host Application: C:\Program Files\PowerShell\7\pwsh.dll -command . 'D:\a\_temp\9f9b7891-0808-430e-a193-d36161e07fe8.ps1'
+Process ID: 1120
 PSVersion: 7.6.11
 PSEdition: Core
 GitCommitId: 7.6.11
@@ -29,8 +29,7 @@ ok    listed in Apps & features
 ok    Start menu shortcut
 ok    the dock runs
 ok    the island runs
-FAIL  the island's host window
-::error title=Install check::the island's host window
+ok    the island's host window
 ok    the island's window
 screenshot: 1-dock-and-island.png
 ok    Settings opens
@@ -46,5 +45,5 @@ ok    the Windows taskbar is back
 screenshot: 3-after-uninstall.png
 **********************
 PowerShell transcript end
-End time: 20261222020858
+End time: 20261222021901
 **********************
