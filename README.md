@@ -58,6 +58,8 @@ The island (`src/app/runtime.cpp`) on top of the mod:
 - takes Windhawk's settings and saved values over at its first start;
 - keeps the mod's own Windows 11 dock off, so there's one dock on Windows 10 and 11;
 - follows the dock's theme until one is picked in the island; Faísca and her care start on.
+- says "Mac Island & Dock Settings" where the mod says "Windhawk" (`tools/patch_island.py`, applied at
+  build time to a copy; `src/island` stays as caliberda published it).
 
 ## Building
 

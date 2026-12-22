@@ -80,8 +80,8 @@ $dock = Get-Process muelle -ErrorAction SilentlyContinue
 $island = Get-Process MacIsland -ErrorAction SilentlyContinue
 Test-Step 'the dock runs' ($null -ne $dock)
 Test-Step 'the island runs' ($null -ne $island)
-Test-Step "the island's host window" ([Win]::FindWindowW('MacIslandDock.IslandHost', $null) -ne [IntPtr]::Zero)
-Test-Step "the island's window" ([Win]::FindWindowW('WindhawkMacIslandDockIsland', $null) -ne [IntPtr]::Zero)
+Test-Step "the island's host window" ([Win]::FindWindowW('MacIslandDock.IslandHost', [NullString]::Value) -ne [IntPtr]::Zero)
+Test-Step "the island's window" ([Win]::FindWindowW('WindhawkMacIslandDockIsland', [NullString]::Value) -ne [IntPtr]::Zero)
 Save-Screen '1-dock-and-island'
 
 # ---- Settings.
@@ -109,7 +109,7 @@ Test-Step 'the dock stopped' ($null -eq (Get-Process muelle -ErrorAction Silentl
 Test-Step 'the island stopped' ($null -eq (Get-Process MacIsland -ErrorAction SilentlyContinue))
 Test-Step 'program files removed' (-not (Test-Path (Join-Path $dir 'muelle.exe')))
 Test-Step 'removed from Apps & features' (-not (Test-Path $key))
-$tray = [Win]::FindWindowW('Shell_TrayWnd', $null)
+$tray = [Win]::FindWindowW('Shell_TrayWnd', [NullString]::Value)
 Test-Step 'the Windows taskbar is back' ($tray -ne [IntPtr]::Zero -and [Win]::IsWindowVisible($tray))
 Save-Screen '3-after-uninstall'
 

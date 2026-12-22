@@ -131,27 +131,8 @@ jobs:
       - name: Share build logs
         if: failure() && github.event_name != 'pull_request'
         shell: pwsh
-        run: |
-          $dest = 'results\build'
-          git config user.name 's-rakim'
-          git config user.email 's-rakim@users.noreply.github.com'
-          git fetch --depth 1 origin ci-results 2>$null
-          if ($LASTEXITCODE -eq 0) { git checkout -f -B ci-results FETCH_HEAD } else { git checkout --orphan ci-results; git rm -rfq --cached . 2>$null }
-          Remove-Item -Recurse -Force $dest -ErrorAction SilentlyContinue
-          New-Item -ItemType Directory -Force $dest | Out-Null
-          Copy-Item "$env:RUNNER_TEMP\logs\*" $dest -ErrorAction SilentlyContinue
-          "${{ github.sha }} $(Get-Date -Format o)" | Set-Content "$dest\run.txt"
-          git add -f $dest
-          git commit -qm "Build logs at ${{ github.sha }}"
-          for ($i = 0; $i -lt 4; $i++) {
-            git push origin ci-results
-            if ($LASTEXITCODE -eq 0) { break }
-            git fetch --depth 1 origin ci-results; git rebase FETCH_HEAD
-          }
+        run: ./packaging/Publish-Results.ps1 build "$env:RUNNER_TEMP\logs"
 
-  # Installs, starts, checks, screenshots and uninstalls it. Windows Server
-  # 2022 has the Windows 10 shell; Windows Server 2025 shares Windows 11's
-  # (24H2) code base.
   try:
     needs: build
     strategy:
@@ -184,23 +165,7 @@ jobs:
       - name: Share results
         if: always() && github.event_name != 'pull_request'
         shell: pwsh
-        run: |
-          $dest = "results\${{ matrix.name }}"
-          git config user.name 's-rakim'
-          git config user.email 's-rakim@users.noreply.github.com'
-          git fetch --depth 1 origin ci-results 2>$null
-          if ($LASTEXITCODE -eq 0) { git checkout -f -B ci-results FETCH_HEAD } else { git checkout --orphan ci-results; git rm -rfq --cached . 2>$null }
-          Remove-Item -Recurse -Force $dest -ErrorAction SilentlyContinue
-          New-Item -ItemType Directory -Force $dest | Out-Null
-          Copy-Item shots\* $dest -ErrorAction SilentlyContinue
-          "${{ github.sha }} ${{ matrix.os }} $(Get-Date -Format o)" | Set-Content "$dest\run.txt"
-          git add -f $dest
-          git commit -qm "Results for ${{ matrix.name }} at ${{ github.sha }}"
-          for ($i = 0; $i -lt 4; $i++) {
-            git push origin ci-results
-            if ($LASTEXITCODE -eq 0) { break }
-            git fetch --depth 1 origin ci-results; git rebase FETCH_HEAD
-          }
+        run: ./packaging/Publish-Results.ps1 ${{ matrix.name }} shots
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
