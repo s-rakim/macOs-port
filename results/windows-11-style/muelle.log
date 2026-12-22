@@ -1,0 +1,14 @@
+2026-12-22 01:49:02.731 proceso iniciado, versión 0.1.47; Windows lo creó hace 10 ms
+2026-12-22 01:49:02.733 inicio, versión 0.1.47
+2026-12-22 01:49:02.733 inicio: gráficos y compositor
+2026-12-22 01:49:02.741 inicio: ventanas y destino de composición
+2026-12-22 01:49:02.743 inicio: configuración y servicios de Windows
+2026-12-22 01:49:02.776 inicio: aplicaciones y anclajes
+2026-12-22 01:49:02.778 inicio: composición inicial del Dock
+2026-12-22 01:49:02.786 inicio: eventos y arrastrar/soltar
+2026-12-22 01:49:02.818 interfaz inicializada en 85 ms desde app::run; comienza el bucle de mensajes
+2026-12-22 01:49:03.069 clima: ubicación automática no disponible (denied)
+2026-12-22 01:49:03.101 isla: iniciada
+2026-12-22 01:49:03.103 inicio: barra superior lista en 6 ms, tras el primer fotograma del Dock
+2026-12-22 01:49:34.522 se oculta por pantalla completa (al frente: Shell_SystemDim PickerHost.exe)
+2026-12-22 01:49:34.528 vuelve por pantalla completa (al frente: Shell_SystemDialog PickerHost.exe)
