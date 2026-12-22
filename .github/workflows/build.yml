@@ -88,7 +88,7 @@ jobs:
       - name: Rust tests
         working-directory: dock-src
         shell: pwsh
-        run: ../packaging/Invoke-Logged.ps1 rust-tests 'cargo test --workspace'
+        run: ../packaging/Invoke-Logged.ps1 rust-tests 'cargo test --workspace --no-fail-fast'
 
       - name: Build the dock and Settings
         working-directory: dock-src

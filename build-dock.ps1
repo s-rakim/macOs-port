@@ -30,6 +30,11 @@ try {
         Where-Object { $_ -notmatch '^\s*(Compiling|Downloaded|Downloading|Updating|Locking|Adding|Blocking|cargo:)' }
     if ($LASTEXITCODE -ne 0) { throw "cargo build failed ($LASTEXITCODE)" }
     Write-Host ("dock built in {0:N0}s" -f $sw.Elapsed.TotalSeconds)
+    # Rust's gnullvm programs need LLVM's unwinder next to them.
+    $outDir = "$root\dock-src\target\x86_64-pc-windows-gnullvm\$(if ($Debug) { 'debug' } else { 'release' })"
+    foreach ($dll in "$root\toolchain\x86_64-w64-mingw32\bin\libunwind.dll", "$root\toolchain\bin\libunwind.dll") {
+        if ((Test-Path $dll) -and (Test-Path $outDir)) { Copy-Item $dll $outDir -Force; break }
+    }
 } finally {
     Pop-Location
 }
