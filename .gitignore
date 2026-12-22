@@ -1,0 +1,16 @@
+# Compiler (542 MB, copied from Windhawk; see README)
+/toolchain/
+# Build outputs
+/build/
+/dist/
+/dock-src/target/
+node_modules/
+/dock-src/apps/settings/dist/
+# Muelle's original clone history
+/.upstream/
+# Generated from your own Windhawk settings (personal; rebuilt by build.ps1)
+/src/app/seed.inc
+/src/app/defaults.inc
+*.res
+*.o
+*.log
