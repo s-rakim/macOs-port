@@ -1,14 +1,14 @@
-2026-12-22 02:18:32.923 proceso iniciado, versión 0.1.47; Windows lo creó hace 11 ms
-2026-12-22 02:18:32.925 inicio, versión 0.1.47
-2026-12-22 02:18:32.925 inicio: gráficos y compositor
-2026-12-22 02:18:32.937 inicio: ventanas y destino de composición
-2026-12-22 02:18:32.939 inicio: configuración y servicios de Windows
-2026-12-22 02:18:32.976 inicio: aplicaciones y anclajes
-2026-12-22 02:18:32.978 inicio: composición inicial del Dock
-2026-12-22 02:18:32.988 inicio: eventos y arrastrar/soltar
-2026-12-22 02:18:33.276 interfaz inicializada en 349 ms desde app::run; comienza el bucle de mensajes
-2026-12-22 02:18:33.476 isla: iniciada
-2026-12-22 02:18:33.476 inicio: barra superior lista en 7 ms, tras el primer fotograma del Dock
-2026-12-22 02:18:33.819 clima: ubicación automática no disponible (denied)
-2026-12-22 02:19:06.174 se oculta por pantalla completa (al frente: Shell_SystemDim PickerHost.exe)
-2026-12-22 02:19:06.184 vuelve por pantalla completa (al frente: Shell_SystemDialog PickerHost.exe)
+2026-12-22 02:32:27.813 proceso iniciado, versión 0.1.47; Windows lo creó hace 12 ms
+2026-12-22 02:32:27.817 inicio, versión 0.1.47
+2026-12-22 02:32:27.817 inicio: gráficos y compositor
+2026-12-22 02:32:27.830 inicio: ventanas y destino de composición
+2026-12-22 02:32:27.832 inicio: configuración y servicios de Windows
+2026-12-22 02:32:27.874 inicio: aplicaciones y anclajes
+2026-12-22 02:32:27.877 inicio: composición inicial del Dock
+2026-12-22 02:32:27.887 inicio: eventos y arrastrar/soltar
+2026-12-22 02:32:27.923 interfaz inicializada en 107 ms desde app::run; comienza el bucle de mensajes
+2026-12-22 02:32:28.198 isla: iniciada
+2026-12-22 02:32:28.198 inicio: barra superior lista en 12 ms, tras el primer fotograma del Dock
+2026-12-22 02:32:28.249 clima: ubicación automática no disponible (denied)
+2026-12-22 02:33:02.468 se oculta por pantalla completa (al frente: Shell_SystemDim PickerHost.exe)
+2026-12-22 02:33:02.481 vuelve por pantalla completa (al frente: Shell_SystemDialog PickerHost.exe)
