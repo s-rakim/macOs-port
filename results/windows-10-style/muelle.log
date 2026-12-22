@@ -1,0 +1,12 @@
+2026-12-22 01:49:03.759 proceso iniciado, versión 0.1.47; Windows lo creó hace 8 ms
+2026-12-22 01:49:03.759 inicio, versión 0.1.47
+2026-12-22 01:49:03.759 inicio: gráficos y compositor
+2026-12-22 01:49:03.759 inicio: ventanas y destino de composición
+2026-12-22 01:49:03.759 inicio: configuración y servicios de Windows
+2026-12-22 01:49:03.791 inicio: aplicaciones y anclajes
+2026-12-22 01:49:03.791 inicio: composición inicial del Dock
+2026-12-22 01:49:03.870 inicio: eventos y arrastrar/soltar
+2026-12-22 01:49:03.885 interfaz inicializada en 128 ms desde app::run; comienza el bucle de mensajes
+2026-12-22 01:49:03.995 clima: ubicación automática no disponible (unavailable)
+2026-12-22 01:49:04.246 isla: iniciada
+2026-12-22 01:49:04.246 inicio: barra superior lista en 103 ms, tras el primer fotograma del Dock
