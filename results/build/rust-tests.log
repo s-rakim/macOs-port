@@ -1,0 +1,624 @@
+
+running 497 tests
+test accessories::tests::monitor_repeated_shutdown_and_timeout_are_bounded ... ignored, Requires MUELLE_ACCESSORY_TEST_EXE pointing to a built native worker
+test accessories::tests::worker_protocol_rejects_unrecognized_events_and_truncated_payloads ... ok
+test accessories::tests::diagnostics_are_single_line_bounded_and_utf8_safe ... ok
+test accessories::usb::headsets::tests::centurion_disconnected_link_never_reads_soc ... ok
+test accessories::usb::headsets::tests::alpha_checks_connection_and_never_reads_a_charging_percentage ... ok
+test accessories::usb::headsets::tests::centurion_discovers_only_bridge_and_soc_while_ignoring_ack_and_foreign_replies ... ok
+test accessories::usb::headsets::tests::centurion_checks_lengths_nested_errors_and_radio_disconnects ... ok
+test accessories::usb::headsets::tests::kingston_connection_and_pairing_gate_the_battery_read ... ok
+test accessories::usb::headsets::tests::nova_variants_keep_their_own_connection_and_battery_layouts ... ok
+test accessories::usb::headsets::tests::truncated_unrelated_and_out_of_range_reports_are_rejected ... ok
+test accessories::usb::io::tests::failed_receiver_is_not_empty_but_other_slots_can_still_succeed ... ok
+test accessories::usb::io::tests::windows_exclusive_hid_matches_only_mouse_and_keyboard_collections ... ok
+test accessories::usb::protocol::tests::approximate_levels_errors_and_zero_remain_distinct ... ok
+test accessories::usb::io::tests::long_requests_receive_short_or_long_replies_and_cancel_the_other_read ... ok
+test accessories::usb::protocol::tests::battery_status_unknown_and_failure_values_stay_unknown ... ok
+test accessories::usb::protocol::tests::compx_reads_the_mouse_percentage_only_while_it_is_linked ... ok
+test accessories::usb::protocol::tests::compx_receiver_is_probed_only_on_its_vendor_collection ... ok
+test accessories::usb::protocol::tests::compx_requests_carry_the_vendor_checksum ... ok
+test accessories::usb::protocol::tests::direct_logitech_headset_preserves_soc_and_voltage_only_uncertainty ... ok
+test accessories::usb::protocol::tests::discrete_unified_levels_are_not_promoted_to_percentages ... ok
+test accessories::usb::protocol::tests::g305_uses_its_reported_battery_status_without_unified_battery ... ok
+test accessories::usb::protocol::tests::logitech_g535_calibrates_adc_voltage_and_treats_low_voltage_as_offline ... ok
+test accessories::usb::protocol::tests::headset_profiles_reject_unsafe_or_unrelated_collections ... ok
+test accessories::usb::protocol::tests::malformed_wrong_nonce_and_legacy_protocol_replies_fail_without_panicking ... ok
+test accessories::usb::protocol::tests::razer_deathadder_v3_hyperspeed_reads_battery_and_handles_sleep_and_synapse ... ok
+test accessories::usb::protocol::tests::receiver_discovery_sends_only_queries_and_preserves_an_exact_zero ... ok
+test accessories::usb::protocol::tests::receiver_collections_share_only_the_same_physical_usb_instance ... ok
+test accessories::usb::protocol::tests::replies_must_belong_to_the_slot_feature_and_software ... ok
+test accessories::usb::protocol::tests::unknown_models_and_wrong_interfaces_are_never_probed ... ok
+test accessories::usb::protocol::tests::yichip_keyboard_dongle_reads_battery_and_handles_sleep ... ok
+test accessories::usb::tests::changing_receiver_collection_keeps_the_reading_and_query_deadline ... ok
+test accessories::usb::tests::a_sleeping_receiver_device_keeps_its_last_reading_for_a_while ... ok
+test accessories::usb::tests::diagnostics_are_throttled_and_recovery_is_logged_once ... ok
+test accessories::usb::tests::headset_errors_expire_without_extra_queries_but_disconnect_clears_immediately ... ok
+test accessories::usb::tests::hotplug_noise_does_not_override_rate_limits_and_removal_clears_readings ... ok
+test accessories::usb::tests::receiver_collections_are_polled_once_and_hotplug_invalidates_partial_queries ... ok
+test accessories::usb::tests::stalled_usb_fixture ... ignored, Native fixture, run only as the child of the deadline test
+test accessories::usb::tests::unplug_replug_rejects_late_results_and_backoff_is_bounded ... ok
+test accessories::usb::tests::usb_ipc_preserves_failure_reasons_and_validates_successful_readings ... ok
+test accessories::usb::tests::usb_process_deadline_terminates_a_stalled_provider ... ignored, Starts and terminates its own stalled test child; no hardware access
+test accessories::usb::tests::watcher_recovery_rejects_old_results_and_keeps_one_probe_in_flight ... ok
+test accessories::visibility::tests::visibility_signals_wake_once_without_a_polling_timer ... ok
+test accessories::worker::tests::accessory_discovery_recovers_only_the_stopped_source ... ignored, Own metadata watchers only; never opens HID data handles
+test accessories::worker::tests::accessory_usb_discovery_enumerates_allowlist ... ignored, Enumerates allowlisted Windows USB metadata; never sends HID queries
+test accessories::worker::tests::normalizes_bluetooth_addresses_and_extracts_dev_instance_mac ... ok
+test accessories::worker::tests::resolves_earbuds_battery_across_ble_hfp_stale_nodes_and_mac_fallback ... ok
+test app::activation::external_launch_tests::browser_profile_refinement_for_running_or_bouncing_browser_does_not_retrigger ... ok
+test app::activation::external_launch_tests::external_launches_bounce_only_newly_opened_apps_once ... ok
+test app::activation::external_launch_tests::finish_launching_bounces_stops_early_for_running_launch_only ... ok
+test app::activation::external_launch_tests::pending_created_windows_ignore_zero_deduplicate_and_stay_bounded ... ok
+test app::activation::multi_monitor_genie_tests::edge_fallback_slot_sits_flush_against_every_dock_edge_and_stays_in_bounds ... ok
+test app::activation::multi_monitor_genie_tests::resolve_flight_screen_prefers_window_monitor_over_dock_monitor ... ok
+test app::activation::switcher_tests::selection_after_closing_should_keep_its_place_in_the_list ... ok
+test accessories::usb::tests::razer_yichip_and_g535_ipc_validation_and_collection_grouping ... ok
+test app::activation::thumbnail_sync_tests::live_thumbnails_include_only_minimized_windows_shown_on_this_display ... ok
+test app::backdrops::tests::native_startup_and_weather_timers_can_both_deliver_messages ... ignored, Hidden owned window timers only; no weather request or desktop settings changes
+test app::backdrops::tests::native_visual_surface_recreates_cleanly_for_recovery ... ignored, Hidden composition surface only; no desktop or theme changes
+test app::backdrops::tests::startup_checks_finish_even_when_the_backend_does_not_recover ... ok
+test app::assets::tests::a_color_chosen_redraws_that_icon_alone ... ok
+test app::backdrops::tests::timers_sharing_the_main_window_have_distinct_ids ... ok
+test app::clock::tests::a_dragged_card_lands_on_the_side_it_is_dropped_on ... ok
+test app::companion::tests::native_paused_mascot_waits_for_bar_space_and_disposes_on_opt_out ... ignored, Owned offscreen windows only; no real switcher, focus or system preferences
+test app::clock::tests::card_raise_order_always_raises_both_and_keeps_dragged_card_on_top ... ok
+test app::companion::tests::native_switcher_freezes_deadlines_ignores_queued_ticks_and_resumes_the_remaining_time ... ignored, Owned offscreen windows only; no keyboard, pointer, taskbar, settings or location changes
+test app::display_apps::tests::display_scopes_use_distinct_entry_lists_and_do_not_filter_the_shared_tracker ... ignored, Hidden native fixture; synthetic monitor map, no window movement or desktop settings
+test app::display_apps::tests::native_window_display_changes_are_coalesced_and_minimized_windows_keep_their_display ... ignored, Owned hidden test window only; no user window, taskbar or display settings changes
+test app::display_apps::tests::per_display_filter_preserves_pins_groups_recents_and_clean_separators ... ok
+test app::drag::group_drop_tests::grouping_requires_the_pointer_over_the_icon_not_another_monitor_below_it ... ok
+test app::drag::group_drop_tests::the_sides_of_an_icon_remain_available_for_reordering ... ok
+test app::drag::pin_drop_tests::dragging_a_program_pins_across_dock_icons_but_preserves_trash_and_folders ... ok
+test app::drag::spring_loaded_tests::single_window_does_not_cycle ... ok
+test app::drag::spring_loaded_tests::window_cycling_rotates_through_open_windows ... ok
+test app::events::backdrop_tests::wallpaper_notifications_coalesce_and_can_be_posted_again ... ignored, Native event queue regression; hidden test window, no desktop changes
+test app::feedback::attention_tests::native_flash_request_produces_the_shell_event_used_by_dock_badges ... ignored, Requires Explorer's shell hooks; uses only off-screen test-owned windows
+test app::feedback::attention_tests::attention_reaches_apps_groups_and_minimized_thumbnails_without_clearing_other_windows ... ok
+test app::feedback::mascot_power_tests::charging_cooldown_and_unknown_battery_state_suppress_false_plug_events ... ok
+test app::feedback::mascot_power_tests::initial_power_state_and_repeated_notifications_do_not_play_an_act ... ok
+test app::feedback::mascot_power_tests::missing_or_repeated_power_readings_do_not_announce_a_disconnect ... ok
+test app::feedback::mascot_power_tests::saver_entry_and_charging_have_distinct_acts ... ok
+test app::feedback::mascot_power_tests::unplugging_is_not_suppressed_by_charging_cooldown_or_automatic_saver ... ok
+test app::feedback::performance_tests::quiet_recycle_scan_allows_the_next_independent_scan ... ok
+test app::feedback::performance_tests::recycle_notifications_share_one_scan_and_preserve_the_last_change ... ok
+test app::icon_tiles::tests::the_color_item_goes_before_quitting_and_at_the_end_otherwise ... ok
+test app::input::activation_tests::a_minimized_foreground_window_must_restore_on_the_first_dock_click ... ignored, Requires Windows window management; modifies test-owned windows only
+test app::input::activation_tests::only_a_visible_restored_foreground_member_selects_minimize ... ignored, Requires Windows window management; modifies test-owned windows only
+test app::input::activation_tests::clicks_on_the_app_in_front_cycle_its_windows_only_without_the_picker ... ok
+test app::menus::tests::start_commands_dispatch_expected_actions ... ok
+test app::menus::tests::start_menu_items_match_requested_winx_subset ... ok
+test app::preferences::dock_preferences_tests::auto_hide_presets_are_ordered_and_new_docks_start_fast ... ok
+test app::preferences::dock_preferences_tests::density_changes_dimensions_without_changing_icon_size ... ok
+test app::mirrors::tests::mirror_visual_window_is_click_through_across_processes ... ok
+test app::preferences::dock_preferences_tests::dock_slider_changes_skip_unrelated_menu_bar_work_but_combined_changes_do_not ... ok
+test app::preferences::dock_preferences_tests::explorer_preference_preserves_other_pins_and_follows_open_windows ... ok
+test app::preferences::dock_preferences_tests::intelligent_hiding_requires_real_overlap_on_every_dock_edge ... ok
+test app::preferences::dock_preferences_tests::migrate_legacy_explorer_pin_replaces_apps_folder_entry_with_builtin_pin ... ok
+test app::preferences::dock_preferences_tests::removing_fixed_shortcuts_preserves_folders_pins_and_other_preferences ... ok
+test app::previews::preview_order_tests::activation_and_minimizing_do_not_move_preview_cards ... ok
+test app::previews::preview_order_tests::app_groups_keep_their_order_when_other_apps_change ... ok
+test app::previews::preview_order_tests::crossing_a_neighbor_icon_does_not_destroy_the_open_window_picker ... ignored, Offscreen owned HWNDs and DWM only; no user input, focus or settings changes
+test app::previews::preview_order_tests::hovering_opens_previews_as_the_setting_says ... ignored, Offscreen owned HWNDs only; no user input, focus or settings changes
+test app::previews::preview_order_tests::newly_opened_windows_append_and_closed_windows_leave_no_stale_positions ... ok
+test app::recent_dedup::tests::duplicates_to_forget_prunes_installers_and_temp_binaries_from_recent ... ok
+test app::recent_dedup::tests::evicts_duplicate_in_recent_when_both_binaries_already_closed ... ok
+test app::recent_dedup::tests::evicts_short_lived_squirrel_updater_handoff_even_before_display_name_loads ... ok
+test app::recent_dedup::tests::evicts_splash_stub_with_same_display_name_in_same_install_folder ... ok
+test app::recent_dedup::tests::identifies_installers_uninstallers_updaters_and_temp_binaries ... ok
+test app::recent_dedup::tests::ignores_unrelated_apps_under_generic_roots ... ok
+test app::recent_dedup::tests::keeps_distinct_suite_apps_in_the_same_directory ... ok
+test app::recent_dedup::tests::keeps_regular_apps_shortcuts_and_uwp_apps_in_recent ... ok
+test app::recent_dedup::tests::skips_deleted_local_executables_when_closing ... ok
+test accessories::usb::io::tests::headset_exchange_pads_output_and_cancels_a_timed_out_read ... ok
+test app::rendering::pinned_divider_tests::the_pinned_divider_only_sets_running_apps_apart_when_chosen ... ok
+test app::rendering::placement_tests::edge_distance_is_scaled_on_every_edge_and_negative_monitor_coordinates ... ok
+test app::rendering::separator_tests::only_the_users_separators_are_aimed_at_and_the_room_around_them_counts ... ok
+test app::rendering::separator_tests::thumbnails_stay_visible_while_sliding_and_hide_once_clear_of_the_dock_window ... ok
+test app::stage_key_tests::icon_choices_are_part_of_the_dock_scene_key ... ok
+test app::status_menus::tests::each_device_is_one_choice_and_the_one_in_use_is_checked ... ok
+test app::status_menus::tests::the_power_mode_in_effect_is_checked_and_none_under_battery_saver ... ok
+test app::system_menu::tests::force_quit_lists_each_open_app_once_with_all_its_windows ... ok
+test app::system_menu::tests::only_what_loses_work_asks_first ... ok
+test app::rendering::placement_tests::dock_stack_keeps_cards_above_input_and_visual_atomically ... ok
+test app::system_menu::tests::the_menu_names_the_app_in_front_only_when_it_can_be_ended ... ok
+test app::visibility::display_tests::a_display_that_is_gone_or_moved_is_forgotten ... ok
+test app::visibility::display_tests::with_the_desktop_in_front_each_dock_stays_away_while_a_window_covers_it ... ok
+test app::visibility::tests::an_app_on_another_display_hides_the_intelligent_dock ... ok
+test app::visibility::tests::another_displays_dock_hides_by_the_main_docks_rules ... ok
+test app::visibility::tests::native_a_clicked_start_opens_beside_the_dock_at_rest_not_the_magnified_icon ... ignored, Hidden test-owned Dock only; Start is never opened
+test app::visibility::tests::native_a_taskbar_showing_again_is_hidden_once_per_retry_delay ... ignored, Hidden test-owned Dock; without its guard the worker never touches the taskbar
+test app::visibility::tests::native_attention_brings_a_hidden_dock_out_until_its_bounce_ends ... ignored, Native hiding regression; only hidden test-owned windows, no user settings writes
+test app::visibility::tests::native_dock_leave_cannot_leave_an_idle_capture_blocking_sibling_windows ... ignored, Hidden test-owned HWND capture only; no pointer, foreground, taskbar or settings changes
+test app::visibility::tests::native_fixed_display_is_retained_in_all_hiding_modes_and_rejects_other_edges ... ignored, Own hidden windows and edge observer only; no taskbar, focus or settings changes
+test app::visibility::tests::native_forecast_popup_holds_autohide_ignores_foreign_events_and_closes ... ignored, Hidden owned forecast popup: no focus, capture, network request or live Dock changes
+test app::visibility::tests::native_hiding_clears_overlap_when_automatic_hiding_takes_precedence ... ignored, Native hiding regression; only hidden test-owned windows, no user settings writes
+test app::visibility::tests::native_hiding_does_not_interrupt_a_pending_press_or_open_menu ... ignored, Native hiding regression; only hidden test-owned windows, no user settings writes
+test app::visibility::tests::native_hiding_reconciles_all_modes_when_the_desktop_returns ... ignored, Native hiding regression; only hidden test-owned windows, no user settings writes
+test app::visibility::tests::native_settings_size_preview_applies_every_step_without_starting_other_services ... ignored, Hidden test-owned Dock only; no settings writes, taskbar or work-area changes
+test app::visibility::tests::native_single_monitor_hiding_keeps_an_independent_reveal_observer ... ignored, Own hidden windows and edge observer only; no taskbar, focus or settings changes
+test app::visibility::tests::native_the_dock_reserves_no_space_while_the_taskbar_still_holds_the_edge ... ignored, Hidden test-owned Dock without an AppBar; no taskbar or work-area changes
+test app::visibility::tests::native_weather_hover_keeps_the_dock_open_and_disabling_releases_it ... ignored, Offscreen weather input only; no network, location or live Dock changes
+test app::visibility::tests::flyouts_keep_the_dock_as_it_was_and_the_desktop_shows_it ... ok
+test app::visibility::tests::only_the_menu_bars_of_other_displays_dim ... ok
+test app::weather::input_tests::native_alt_tab_does_not_override_weather_hiding_or_session_suspension ... ignored, Offscreen visibility replay only; no live Dock, focus, input, location or HTTP changes
+test app::weather::input_tests::native_alt_tab_retains_the_weather_card_and_pauses_only_forecast_demand ... ignored, Offscreen Alt+Tab render replay only; no live Dock, focus, input, location or HTTP changes
+test app::weather::input_tests::native_alt_tab_without_a_followed_window_resumes_weather_refresh ... ignored, Owned offscreen windows and read-only switcher state; no focus, keyboard, location or HTTP changes
+test app::weather::input_tests::native_weather_queued_clicks_cannot_open_ui_while_alt_tab_owns_input ... ignored, Offscreen queued-input replay only; no live Dock, focus, input, location or HTTP changes
+test app::weather::input_tests::native_weather_tail_reveals_both_hiding_modes_on_every_dock_edge ... ignored, Offscreen pointer replay only; no live Dock, focus, mouse, location or HTTP changes
+test app::weather::input_tests::native_weather_without_location_routes_to_settings_without_opening_an_empty_forecast ... ignored, Offscreen pointer replay only; no live Dock, focus, mouse, location or HTTP changes
+test app::weather::input_tests::temperature_change_repaints_cached_weather_without_restarting_requests_or_other_ui ... ignored, Offscreen cached-weather replay only; no live app, settings writes, location or HTTP
+test app::weather::locate::tests::filetime_conversion_accepts_recent_fix_and_rejects_stale_or_far_future ... ok
+test app::weather::locate::tests::reverse_geocode_rejects_ip_inference_and_mismatched_coordinates ... ok
+test app::weather::locate::tests::saving_auto_location_preserves_other_preferences ... ok
+test app::weather::recovery::tests::recovery_is_opt_in_and_uses_one_deadline_without_spawning_work ... ignored, Owned fixture only; no running apps, live location, network request or taskbar change
+test app::weather::recovery::tests::turning_weather_off_only_changes_its_saved_preference ... ok
+test app::weather::recovery::tests::window_preview_retains_weather_visibility_but_never_requests_a_forecast ... ignored, Offscreen owned preview/card only; no live app, focus, location or network changes
+test appearance::tests::every_choice_decodes_as_itself ... ok
+test appearance::tests::explicit_palettes_remain_independent_of_windows ... ok
+test appearance::tests::frosted_follows_windows_palette_and_keeps_translucency_without_backdrop ... ok
+test appearance::tests::liquid_glass_follows_windows_palette_and_keeps_translucency_without_backdrop ... ok
+test appearance::tests::only_auto_falls_back_to_solid_while_explicit_themes_stay_translucent ... ok
+test appearance::tests::the_menu_bar_keeps_its_own_choice_or_none_for_the_docks ... ok
+test app::preferences::dock_preferences_tests::dock_menu_toggles_the_selected_mode_without_creating_combined_policies ... ok
+test assets::tests::a_replaced_icon_keeps_the_app_name_and_comes_back_when_undone ... ok
+test assets::tests::a_stale_avatar_load_cannot_replace_a_new_generation ... ok
+test assets::tests::an_unchanged_profile_refresh_reuses_its_avatar_and_needs_no_recomposition ... ok
+test assets::tests::blocked_shell_workers_do_not_block_requests_or_duplicate_work ... ok
+test assets::tests::completed_variants_are_cached_without_reloading_or_mixing_them ... ok
+test assets::tests::fallback_name_needs_no_shell_or_file_access ... ok
+test assets::tests::a_failed_check_keeps_the_saved_icon_and_an_equal_one_redraws_nothing ... ok
+test assets::tests::measure_shell_load_and_nonblocking_requests ... ignored, Measures real Windows shell work; run explicitly with --nocapture
+test assets::tests::finder_is_decoded_once_at_the_size_icons_are_loaded ... ok
+test bluetooth::tests::an_old_removed_adapter_cannot_override_its_replacement ... ok
+test bluetooth::tests::enabled_adapters_are_aggregated_and_removing_the_last_one_hides_bluetooth ... ok
+test bluetooth::tests::native_radio_watcher_reads_state_and_releases_subscriptions ... ignored, Read-only Windows radio watcher; does not toggle hardware or request access
+test assets::tests::saved_icons_show_while_a_check_waits_for_the_shell ... ok
+test claude::tests::the_hooks_are_added_once_and_removed_without_touching_the_rest ... ok
+test clock::tests::native_clock_cards_draw_the_time_and_date ... ignored, native: draws on screen
+test desktop_corner::tests::corner_rect_scales_with_dpi_and_stays_inside_screen ... ok
+test desktop_corner::tests::corner_window_is_interactive_non_activating_and_layered ... ok
+test drop::tests::pin_drop_prefers_link_and_falls_back_when_source_omits_it ... ok
+test claude::tests::the_newest_notice_wins_and_expired_ones_are_dropped ... ok
+test edge_watch::tests::a_side_dock_comes_out_of_its_side_and_the_menu_bar_keeps_the_corner ... ok
+test edge_watch::tests::an_unchanged_bar_layout_does_not_cancel_hover_dwell ... ok
+test edge_watch::tests::dwell_follows_the_bottom_of_the_display_with_the_pointer ... ok
+test edge_watch::tests::each_display_can_watch_a_different_dock_edge ... ok
+test edge_watch::tests::menu_bar_reveals_sooner_without_changing_dock_switching_delay ... ok
+test edge_watch::tests::each_display_reveals_its_own_menu_bar ... ok
+test edge_watch::tests::pending_reveal_cancels_when_the_pointer_crosses_the_edge ... ok
+test edge_watch::tests::monitor_entry_notifies_before_the_pointer_reaches_the_edge ... ok
+test edge_watch::tests::watcher_detects_a_pointer_already_at_the_edge ... ignored, Requires a Windows desktop and a stationary pointer
+test flight::native_tests::native_first_presentation_stacks_the_flight_below_the_dock ... ignored, Offscreen test-owned stacking only; no live app, capture or focus changes
+test flight::native_tests::native_stalled_capture_should_release_overlays_without_late_restore ... ignored, requires an interactive Windows desktop and DWM
+test edge_watch::tests::sampling_quickens_only_near_a_watched_edge ... ok
+test flight::sharp::tests::native_a_screen_copy_packs_small_and_fast ... ignored, copies the screen; run explicitly, in release, to measure
+test flight::stand_in::native_tests::native_the_host_waits_shown_with_the_front_window_armed ... ignored, shows an empty test-owned window and a small one on the desktop
+test flight::tests::a_turned_copy_keeps_every_pixel_once ... ok
+test flight::tests::a_turned_frame_maps_back_to_the_screen_and_flows_toward_the_dock ... ok
+test flight::sharp::tests::a_packed_window_comes_back_byte_for_byte ... ok
+test flight::tests::handover_waits_for_both_frame_count_and_minimum_duration ... ok
+test flight::tests::minimizing_keeps_its_capture_when_focus_passes_to_the_next_window ... ok
+test flight::tests::restore_pixels_accept_a_single_pixel_window ... ok
+test flight::tests::restore_pixels_average_each_block_and_keep_alpha ... ok
+test flight::tests::restoring_cannot_take_focus_back_after_the_user_switches_apps ... ok
+test flight::tests::stalled_capture_keeps_its_slot_until_the_worker_finishes ... ok
+test flight::tests::the_stand_in_covers_exactly_what_showed_of_the_window ... ok
+test folder_menu::tests::label_of_should_double_ampersands ... ok
+test folder_menu::tests::label_of_should_shorten_very_long_names ... ok
+test folder_menu::tests::lists_fit_between_the_menu_bar_and_the_dock ... ok
+test folder_stack_view::tests::grid_dimensions_choose_clean_squares_and_cap_visible_rows ... ok
+test folder_stack_view::tests::grid_hit_test_tracks_header_footer_and_scroll_offset ... ok
+test folder_stack_view::tests::native_grid_and_fan_stacks_open ... ignored, Offscreen folder stacks over a temporary folder; no real Dock
+test folder_stack_view::tests::stale_press_cancel_preserves_clicks_under_uipi_and_inside_popup ... ok
+test folder_stack_view::tests::visible_row_range_bounds_virtualized_cells_while_scrolling ... ok
+test gfx::backdrop::tests::recovery_reenables_the_host_and_preserves_existing_visuals ... ignored, Hidden owned window only; does not change Windows theme or power settings
+test gfx::backdrop::tests::wallpaper_refresh_preserves_content_geometry_and_solid_materials ... ignored, Native compositor regression; no desktop or wallpaper changes
+test folder_stack_view::tests::stack_window_is_interactive_and_not_click_through ... ok
+test gfx::fitness::preview::export_mascot_workout_frames ... ignored, Explicit local image export using production art; no windows, input or system changes
+test gfx::battery_color_tests::battery_color_follows_windows_11_priority_and_thresholds ... ok
+test gfx::media::tests::shuffle_repeat_and_gradient_covers_render_at_every_scale_and_state ... ignored, Offscreen compositor surfaces only; no desktop or settings changes
+test gfx::media::tests::gradient_palette_index_is_deterministic_and_covers_all_presets ... ok
+test gfx::recovery_tests::drawing_error_reaches_observer_and_balances_begin_end_draw ... ok
+test gfx::recovery_tests::input_badge_label_uses_ime_glyph_directly_when_present ... ok
+test gfx::recovery_tests::directwrite_overhang_lifts_latin_caps_more_than_cjk ... ok
+test gfx::recovery_tests::labels_follow_the_first_letter_instead_of_the_ui_locale ... ok
+test gfx::recovery_tests::optical_center_origin_aligns_ink_bounds_to_canvas_center ... ok
+test gfx::startup_tests::composition_device_keeps_native_thread_protection_and_survives_repeated_startup ... ok
+test gfx::weather::tests::preview_weather_icons ... ignored, writes a preview of the weather icons
+test group_view::tests::a_few_apps_should_unfold_as_a_fan_going_up_from_the_group ... ok
+test group_view::tests::grid_cells_should_not_overlap ... ok
+test group_view::tests::group_layout_should_stay_on_screen_at_both_edges_and_high_dpi ... ok
+test group_view::tests::many_apps_or_a_short_screen_should_unfold_as_a_grid ... ok
+test group_view::tests::on_a_side_dock_the_group_opens_beside_it_and_on_screen ... ok
+test group_view::tests::stale_press_cancel_preserves_clicks_under_uipi_and_inside_popup ... ok
+test guard::tests::a_dock_without_its_window_is_never_replaced ... ok
+test guard::tests::a_hang_that_lasts_replaces_the_dock_once ... ok
+test guard::tests::a_replacement_that_hangs_again_soon_is_not_relaunched ... ok
+test guard::tests::a_running_process_without_a_debugger_is_not_reported_as_debugged ... ok
+test app::weather::accessibility::tests::native_forecast_rows_are_keyboard_reachable_and_have_no_side_effect_commands ... ok
+test guard::tests::detached_guard_launch_tries_job_breakaway_and_falls_back_when_denied ... ok
+
+running 1 test
+
+running 1 test
+test guard::tests::recovery_child ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 496 filtered out; finished in 0.00s
+
+
+running 1 test
+test guard::tests::recovery_child ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 496 filtered out; finished in 0.00s
+
+test guard::tests::device_loss_requests_recovery_but_a_repeated_loss_only_quits ... ok
+test guard::tests::intermittent_delay_does_not_restore_the_taskbar ... ok
+
+running 1 test
+test guard::tests::native_failure_status_does_not_create_an_unbounded_restart_loop ... ok
+
+running 1 test
+test guard::tests::recovery_child ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 496 filtered out; finished in 0.00s
+
+test guard::tests::normal_exit_does_not_restart_but_a_simultaneous_recovery_request_does ... ok
+test guard::tests::recovery_channel_wakes_without_a_responsive_ui ... ok
+test guard::tests::recovery_child ... ok
+test guard::tests::sustained_hang_restores_once_until_recovery ... ok
+test guard::tests::blocked_process_is_stopped_with_a_deadline_before_replacement ... ok
+test mascot::companion::playback::tests::native_alt_tab_retains_clocks_poses_workouts_and_windows_for_every_mascot ... ignored, Offscreen owned compositor windows; no focus, pointer, settings or real Dock changes
+test mascot::companion::playback::tests::native_resumed_bar_motion_preserves_position_and_clamps_only_when_needed ... ignored, Offscreen owned compositor windows; only their geometry and clocks are changed
+test mascot::companion::tests::a_bar_visit_crosses_and_comes_back_then_travels ... ok
+test mascot::companion::tests::each_dock_cycle_includes_one_complete_workout ... ok
+test mascot::companion::tests::every_dock_round_is_mostly_rest_and_returns_home ... ok
+test mascot::companion::tests::native_companions_greet_walk_visit_the_bar_and_release_their_windows ... ignored, Offscreen test-owned companion windows only; no input or system setting changes
+test mascot::companion::tests::no_rest_leaves_it_still_more_than_five_seconds ... ok
+test mascot::companion::tests::walking_stays_inside_tiny_and_large_docks_at_every_scale ... ok
+test mascot::preview_tests::export_settings_mascot_previews ... ignored, Explicitly regenerates Settings sprites and a local contact sheet, without windows or input
+test mascot::santa::tests::the_folded_red_tip_touches_the_pompom_and_stays_identical_in_every_pose ... ok
+test mascot::tests::compositor_accepts_every_act_and_the_independent_pointer_reaction ... ignored, Requires Windows desktop composition
+test mascot::tests::every_act_stays_in_its_scene_and_shows_its_emote_in_time ... ok
+test mascot::tests::native_only_the_dock_mascot_is_left_out_of_screenshots ... ignored, creates hidden test-owned windows on the desktop
+test mascot::tests::pets_are_symmetric_and_their_faces_stay_on_their_faces ... ok
+test mascot::tests::script_should_place_the_crab_along_its_path ... ok
+test mascot::tests::sprites_should_be_rectangular_and_faces_inside_the_body ... ok
+test mascot::turn_tests::a_turned_scene_stands_on_the_dock_and_maps_back ... ok
+test mascot::workout::tests::bar_workouts_fit_the_real_bar_geometry_at_small_and_large_dpi ... ok
+test mascot::workout::tests::every_character_keeps_the_weights_below_its_face_and_above_the_floor ... ok
+test mascot::workout::tests::three_repetitions_keep_feet_planted_and_finish_with_the_weight_down ... ok
+test mascot::workout::tests::workout_sprites_do_not_keep_the_resting_fists_or_crab_claws ... ok
+test media::local::tests::file_uri_encodes_spaces_accents_and_reserved_characters ... ok
+test media::local::tests::filter_songs_matches_multiple_terms_across_title_and_artist ... ok
+test media::local::tests::id3v2_text_parser_reads_utf8_title_and_artist ... ok
+test media::local::tests::local_player_shuffle_and_repeat_cycle_without_spawning_winrt_when_idle ... ok
+test media::local::tests::persistence_restores_last_song_and_progress_even_after_empty_cold_boot_scan ... ok
+test media::local::tests::reconcile_playback_state_keeps_playing_while_large_file_opens ... ok
+test media::local::tests::split_filename_extracts_artist_and_title_when_present ... ok
+test media::native_probe::a_player_switch_invalidates_seek_and_content_even_for_identical_tracks ... ok
+test media::native_probe::a_position_update_does_not_invalidate_track_content_but_transport_changes_do ... ok
+test media::native_probe::native_a_session_is_named_after_the_app_start_lists ... ignored, reads the Start menu's app list
+test media::native_probe::native_artwork_stream_stays_on_its_apartment_and_fallback_decodes ... ignored, Read-only artwork probe of the current Windows media session
+test media::native_probe::paused_live_and_invalid_timelines_do_not_invent_progress ... ok
+test media::native_probe::progress_uses_source_age_and_playback_rate_then_clamps_at_both_ends ... ok
+test media::native_probe::progress_visibility_wakes_the_worker_only_when_it_changes ... ok
+test media::native_probe::seek_mailbox_keeps_only_the_latest_destination_and_rejects_unavailable_progress ... ok
+test media::native_probe::seeking_respects_nonzero_origins_player_limits_and_invalid_ranges ... ok
+test media::native_probe::seeks_are_invalidated_by_track_changes_or_updated_seek_limits ... ok
+test media::native_probe::shuffle_and_repeat_cycle_round_trip_and_invalidate_content ... ok
+test media::native_probe::skipping_tracks_discards_a_queued_seek_but_pausing_does_not ... ok
+test media::native_probe::the_player_selector_wraps_and_selection_never_sends_transport_commands ... ok
+test media::native_probe::timeline_utc_age_ignores_missing_or_future_timestamps ... ok
+test media::native_probe::windows_media_manager_responds_in_mta ... ignored, Requires the Windows media session service
+test media::selection::tests::manual_selection_survives_updates_until_another_player_starts ... ok
+test media::selection::tests::pausing_or_closing_the_primary_falls_back_to_a_playing_session ... ok
+test media::selection::tests::starting_playback_replaces_the_primary_but_opening_a_paused_app_does_not ... ok
+test media::selection::tests::startup_uses_windows_for_ties_and_retains_the_last_paused_session ... ok
+test menu::tests::keyboard_menu_opens_below_its_anchor_and_returns_the_selected_layout ... ignored, Requires an interactive Windows desktop; briefly opens a menu
+test menu::tests::native_context_menu_materials_keep_one_backdrop_and_honor_solid_fallbacks ... ignored, Private compositor surfaces only; no visible menu, focus or settings changes
+test menu::tests::only_white_glyphs_are_tinted_and_keep_their_shape ... ok
+test menu::tests::strip_mnemonic_should_drop_the_marker_and_keep_its_letter ... ok
+test gfx::recovery_tests::input_labels_use_the_same_slot_across_ime_modes_and_dpi ... ok
+test menubar::clock::tests::cached_formatter_switches_when_regional_locale_changes ... ok
+test menubar::clock::tests::civil_date_epoch_and_leap_day ... ok
+test menubar::clock::tests::live_menu_bar_clock_text_includes_date_and_time ... ok
+test menubar::clock::tests::western_locales_follow_their_own_month_day_order ... ok
+test menubar::controls::library_scroll_tests::a_swipe_is_told_apart_from_the_wheel ... ok
+test guard::tests::the_taskbar_waits_for_a_guard_that_has_confirmed_it_is_watching ... ok
+test menubar::controls::library_scroll_tests::pill_thumb_offset_and_drag_round_trip ... ok
+test menubar::controls::library_scroll_tests::virtual_window_bounds_large_libraries_to_small_slice ... ok
+test menubar::controls::library_scroll_tests::wheel_notches_and_touchpad_fractions_add_up_to_percents ... ok
+test menubar::events::input_timer_tests::polls_only_on_visible_primary_bar_when_language_indicator_is_shown ... ok
+test menubar::island_tests::a_track_between_videos_stays_shown_only_for_the_gap ... ok
+test menubar::island_tests::accepted_seek_keeps_its_preview_until_the_player_updates_its_timeline ... ok
+test menubar::island_tests::accessory_indicators_render_without_controls_or_popups ... ignored, Requires Windows desktop composition; keeps the test bar hidden
+test menubar::island_tests::accessory_opt_out_blocks_startup_resume_and_retry ... ignored, Requires Windows desktop composition; keeps the bar hidden
+test menubar::island_tests::auto_hidden_bar_can_reveal_and_hide_repeatedly ... ignored, Requires Windows desktop composition
+test menubar::clock::tests::chinese_and_cjk_locales_use_native_month_day_order ... ok
+test menubar::island_tests::accessory_status_ignores_hidden_metadata_and_hides_incomplete_readings ... ok
+test menubar::island_tests::bubble_layout_aligns_to_right_status_edge_and_stays_compact ... ok
+test menubar::island_tests::bubble_visualizer_room_fits_in_bubble_and_drops_when_squeezed ... ok
+test menubar::island_tests::changing_ui_language_redraws_unchanged_menu_bar_content ... ignored, Requires Windows desktop composition
+test menubar::island_tests::compact_usage_rings_require_a_measured_quota_including_real_zero ... ignored, Requires Windows composition; no windows, credentials or HTTP
+test menubar::island_tests::compositor_completion_hides_only_the_current_exit ... ignored, Requires Windows desktop composition; runs visible transitions
+test menubar::island_tests::clicking_usage_replaces_music_and_clicking_again_closes_it ... ok
+test menubar::island_tests::dark_island_popup_theme_matches_island_obsidian_surface_in_glass_and_solid ... ok
+test menubar::island_tests::each_bar_keeps_its_own_popup_clicks ... ok
+test menubar::island_tests::hover_expand_arms_only_when_enabled_and_opens_when_pointer_stays_on_trigger ... ignored, Hidden compositor fixture; exercises island hover-expand without clicking
+test menubar::island_tests::horizontal_volume_reads_x_left_to_right_and_ignores_y ... ok
+test menubar::island_tests::losing_a_session_closes_its_panel_without_opening_the_other ... ok
+test menubar::island_tests::menu_bar_icon_spacing_clears_pressed_pill_before_app_name ... ok
+test menubar::island_tests::native_bluetooth_indicator_appears_only_for_an_enabled_system_radio ... ignored, Hidden compositor fixture; synthetic Bluetooth states, no hardware changes
+test menubar::island_tests::native_bubble_player_draws_visualizer_bars_only_when_enabled ... ignored, Native Composition objects only; verifies bubble music visualizer bars
+test menubar::island_tests::narrow_bar_still_gives_each_trigger_its_own_clickable_span ... ok
+test menubar::island_tests::native_card_player_has_every_control_and_opens_the_library_under_itself ... ignored, Native compositor coverage; hidden test window, no audio writes
+test menubar::island_tests::native_intelligent_bar_hides_only_while_covered_and_reserves_nothing ... ignored, Hidden compositor fixture; synthetic coverage changes
+test menubar::island_tests::native_menu_bar_hwnd_height_matches_visible_strip_when_idle ... ignored, Creates real offscreen menu bar HWND; verifies GetWindowRect height (issue #250)
+test menubar::island_tests::native_music_artwork_and_volume_fit_both_styles_and_release_drag_state ... ignored, Native compositor coverage; hidden test window, no audio writes
+test menubar::island_tests::native_music_levels_update_existing_bars_without_rebuilding ... ignored, Native Composition objects only; no visible window, player commands or audio capture
+test menubar::island_tests::native_network_moments_wait_out_brief_drops_and_tell_once ... ignored, Hidden compositor fixture; synthetic network states
+test menubar::island_tests::native_notification_bell_takes_the_right_end_only_when_chosen ... ignored, Hidden compositor fixture; synthetic preferences, nothing is opened
+test menubar::island_tests::native_popup_overflow_and_layout_changes_keep_input_in_sync ... ignored, Native popup layout/input regression; hidden window, no audio writes
+test menubar::island_tests::native_progress_gesture_previews_commits_and_cancels_without_player_io ... ignored, Hidden compositor fixture; synthetic media, no player commands or capture
+test menubar::island_tests::native_status_items_follow_windows_preferences_without_overrides ... ignored, Hidden compositor fixture; synthetic preferences, no Windows settings writes
+test menubar::island_tests::native_system_monitor_sits_beside_the_app_name_and_samples_only_while_shown ... ignored, Hidden compositor fixture; synthetic monitor readings
+test menubar::island_tests::native_the_icon_builds_in_every_look_and_opens_its_menu ... ignored, Creates the real menu bar window
+test menubar::island_tests::native_tray_icons_build_their_own_click_zones ... ignored, Hidden compositor fixture; reads current tray icons without invoking them
+test menubar::island_tests::native_volume_slider_hangs_under_the_speaker_while_there_is_an_output ... ignored, Hidden compositor fixture; synthetic volume, no audio writes
+test menubar::island_tests::opencode_only_measured_go_appears_in_both_island_styles ... ignored, Requires Windows composition; hidden window and no provider requests
+test menubar::island_tests::popup_surface_builds_in_both_themes_with_and_without_transparency ... ignored, Requires Windows desktop composition
+test menubar::island_tests::playback_timestamps_include_hours_without_affecting_short_tracks ... ok
+test menubar::island_tests::percentage_changes_keep_the_same_indicator_but_mute_and_device_changes_do_not ... ok
+test menubar::island_tests::progress_coordinates_clamp_outside_the_track_and_ignore_invalid_input ... ok
+test menubar::island_tests::usage_panel_covers_the_last_provider_even_when_the_trigger_is_wide ... ok
+test menubar::island_tests::vertical_volume_coordinates_increase_upwards_and_clamp_at_both_ends ... ok
+test menubar::island_tests::volume_capsule_stays_beside_the_player_and_inside_each_screen_edge ... ok
+test menubar::keyboard::tests::native_music_keyboard_restores_focus_but_never_takes_it_from_another_window ... ignored, Requires an interactive desktop permitting foreground activation; uses only offscreen test windows and restores focus
+test menubar::keyboard::tests::space_toggles_once_per_press_and_never_takes_modified_shortcuts ... ok
+test menubar::mascot_tests::desktop_account_or_source_change_is_not_a_quota_reset ... ok
+test menubar::mascot_tests::usage_moment_ignores_failed_reads_and_different_quota_windows ... ok
+test menubar::mascot_tests::usage_moment_ignores_out_of_order_measurements ... ok
+test menubar::mascot_tests::usage_moment_should_fire_only_when_a_line_is_crossed ... ok
+test menubar::merged::tests::gradient_fallback_tints_follow_the_generated_cover_palette ... ok
+test menubar::merged::tests::the_colour_follows_the_vivid_part_of_the_artwork ... ok
+test menubar::merged::tests::the_grown_notch_covers_the_island_and_stays_on_screen ... ok
+test menubar::shelf_panel::tests::the_capsule_sits_beside_the_island_and_clear_of_the_ai_capsules ... ok
+test menubar::shelf_panel::tests::the_popup_grows_a_row_for_every_four_files_and_a_line_for_a_skipped_drop ... ok
+test menubar::usage_capsules::tests::capsules_step_beside_the_island_instead_of_covering_it ... ok
+test menubar::usage_capsules::tests::capsules_take_the_chosen_place_while_it_is_free ... ok
+test menubar::window::tests::native_bar_activation_preserves_the_pointer_click_without_taking_focus ... ignored, Own hidden native bar HWNDs only; no input injection or foreground changes
+test menubar::usage_capsules::tests::manual_spacing_resize_never_overflows_available_room ... ok
+test moments::tests::a_break_is_due_after_long_work_and_pauses_reset_the_count ... ok
+test moments::tests::a_new_version_is_celebrated_and_each_day_greeted_once ... ok
+test moments::tests::memory_reads_back_what_it_wrote_and_tolerates_unknown_fields ... ok
+test moments::tests::the_battery_speaks_up_only_when_crossing_a_level ... ok
+test multi_window_view::peek::tests::hover_dwell_has_one_attempt_and_cancels_on_exit_or_target_change ... ok
+test multi_window_view::peek::tests::native_peek_pixels_follow_the_source_without_a_capture_or_repaint_loop ... ignored, Briefly shows two small owned test windows and samples only their pixels; never activates user apps
+test multi_window_view::peek::tests::minimized_placement_uses_its_own_monitor_work_area_and_tool_window_coordinates ... ok
+test multi_window_view::peek::tests::native_peek_releases_its_window_and_thumbnail_without_touching_sources ... ignored, Own offscreen windows/DWM only; no user input, app activation or window changes
+test multi_window_view::peek::tests::native_picker_reuses_one_peek_and_cancels_on_leave_escape_and_window_list_changes ... ignored, Owned offscreen sources and picker only; synthetic hover, no pointer or focus changes
+test multi_window_view::tests::beside_a_side_dock_the_previews_open_inward_and_keep_a_bridge ... ok
+test multi_window_view::tests::compact_picker_uses_one_header_row_and_keeps_cards_aligned ... ok
+test multi_window_view::tests::diagonal_paths_reach_each_preview_without_leaving_the_handoff_area ... ok
+test multi_window_view::tests::every_visible_card_should_have_a_distinct_click_target ... ok
+test multi_window_view::tests::native_multi_window_view_should_page_select_without_focus_and_release_its_window ... ignored, requires an interactive Windows desktop and DWM
+test multi_window_view::tests::multi_window_view_should_stay_on_screen_at_both_edges_and_high_dpi ... ok
+test multi_window_view::tests::pointer_should_cross_gap_from_icon_without_dismissing ... ok
+test multi_window_view::tests::thumbnail_starts_below_close_button_when_enabled ... ok
+test overlays::tests::an_apps_overlay_icon_and_progress_reach_the_dock_and_go_back_to_explorer ... ignored, Points the live taskbar's calls at the dock for a moment and back
+test recovery::tests::recognizes_device_loss_through_context_without_matching_unrelated_errors ... ok
+test recovery::tests::repeated_failure_requires_a_minute_of_stable_uptime ... ok
+test scene::attention_tests::attention_stays_inside_small_magnified_and_high_dpi_icons ... ok
+test scene::attention_tests::native_app_overlays_keep_their_visual_follow_the_icon_and_go ... ignored, Requires Windows desktop composition
+test scene::attention_tests::native_attention_badges_reuse_visuals_follow_drag_and_hide_without_rebuilding ... ignored, Requires Windows desktop composition; creates no visible window
+test scene::attention_tests::progress_bars_keep_their_visual_follow_the_icon_and_go ... ignored, Requires Windows desktop composition
+test scene::attention_tests::shimmer_state_follows_the_saved_setting ... ignored, Requires Windows desktop composition
+test scene::attention_tests::windows_app_badges_show_counts_and_dots_at_the_icons_corner ... ignored, Requires Windows desktop composition
+test scene::attention_tests::progress_bars_sit_inside_the_bottom_of_small_magnified_and_high_dpi_icons ... ok
+test scene::attention_tests::open_app_indicators_keep_clear_of_icons_and_rim_in_compact_and_shrunk_docks ... ok
+test scene::material_tests::bar_popups_preserve_explicit_materials_and_readable_solid_fallbacks ... ok
+test scene::material_tests::glass_materials_build_bounded_backdrop_layers_only_when_windows_allows_them ... ignored, Native composition regression; no windows, wallpaper or system preference changes
+test scene::material_tests::frosted_keeps_the_backdrop_visible_and_its_text_panels_denser ... ok
+test scene::material_tests::group_tiles_use_the_dock_material_and_stay_opaque_only_in_solid_fallback ... ok
+test scene::material_tests::native_group_tiles_draw_themed_icons_loading_cells_and_overflow_at_each_scale ... ignored, Offscreen compositor surfaces only; no desktop, input or settings changes
+test scene::material_tests::liquid_glass_has_a_quieter_centre_and_readable_panels_in_both_palettes ... ok
+test scene::material_tests::popup_panels_keep_one_translucent_tint_in_each_palette ... ok
+test scene::material_tests::solid_fallback_is_opaque_while_translucent_preserves_explicit_themes_without_backdrop ... ok
+test shelf::tests::files_that_fit_are_kept_and_the_first_reason_for_leaving_one_out_is_told ... ok
+test shelf::tests::the_shelf_stops_at_its_item_and_total_size_limits ... ok
+test shelf::tests::thumbnails_compare_by_identity_not_by_pixels ... ok
+test shell_work::tests::deadlines_exempt_file_operations_and_explicit_admin_launches ... ok
+test shell_work::tests::file_actions_use_the_serial_queue ... ok
+test shell_work::tests::full_queue_rejects_without_waiting_for_a_blocked_operation ... ok
+test shell_work::tests::malformed_requests_are_rejected_before_any_shell_call ... ok
+test shell_work::tests::jump_list_entries_survive_the_request_pipe ... ok
+test shell_work::tests::request_pipe_preserves_unicode_paths_spaces_and_copy_mode ... ok
+test shell_work::tests::settings_origin_survives_the_worker_queue_and_keeps_weather_navigation ... ok
+test startup_com_tests::mta_child ... ok
+test thumbnails::tests::a_tall_window_sits_beside_its_badges ... ok
+test thumbnails::tests::a_thumbnail_without_badges_fills_its_slot ... ok
+test thumbnails::tests::the_notification_badge_stays_in_front_of_the_thumbnail ... ok
+test tray::fixture::native_context_menu_owner_process ... ignored, helper process used only by native_cross_process_context_menu
+test tray::fixture::native_cross_process_context_menu ... ignored, requires a real right-click on its own test window; creates a separate temporary tray app
+test tray::fixture::native_legacy_message_only_owner_identity ... ignored, creates and removes its own temporary legacy tray icon on the desktop
+test tray::fixture::native_tray_default_and_context_actions ... ignored, creates and removes its own temporary native tray icon on the desktop
+test tray::native::tests::hidden_zero_bounds_never_match_a_live_button ... ok
+test tray::native::tests::nearby_icon_cannot_activate_another_button ... ok
+test tray::native::tests::supports_negative_monitor_coordinates_and_scaled_bounds ... ok
+test tray::native::tests::tolerates_one_pixel_offset_without_matching_neighbor ... ok
+test tray::registry::tests::does_not_identify_apps_by_basename ... ok
+test tray::registry::tests::matches_extended_unc_paths ... ok
+test tray::registry::tests::matches_extended_windows_paths_without_filesystem_queries ... ok
+test tray::tests::empty_snapshots_do_not_force_menu_bar_redraws ... ok
+test tray::tests::grayscale_icons_keep_their_opacity_in_premultiplied_bgra ... ok
+test tray::tests::live_hidden_taskbar_icons ... ignored, read-only probe against the signed-in Windows desktop
+test tray::tests::rejects_invalid_icon_image ... ok
+test shell_work::tests::oversized_requests_are_rejected_before_any_shell_call ... ok
+
+running 1 test
+test usage::auth_tests::claude_desktop_without_cli_credentials_does_not_contact_quota_service ... ok
+test usage::auth_tests::claude_authenticated_quota_fetch_preserves_zero_and_does_not_rewrite_session ... ok
+test usage::auth_tests::claude_forbidden_quota_is_not_a_logged_out_session ... ok
+test usage::auth_tests::credentials_distinguish_absent_from_unreadable_invalid_or_oversized ... ok
+test usage::auth_tests::custom_credential_directories_follow_each_clients_own_convention ... ok
+test usage::auth_tests::gemini_keeps_one_quota_source_and_does_not_reuse_the_other_clients_cache ... ok
+test usage::auth_tests::gemini_does_not_discard_a_token_with_thirty_seconds_remaining ... ok
+test startup_com_tests::mta_child ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 496 filtered out; finished in 0.03s
+
+test startup_com_tests::the_compositor_survives_workers_leaving_the_multithreaded_apartment ... ok
+test usage::desktop::tests::account_org_switch_and_unfinished_config_write_are_rejected ... ok
+test usage::desktop::tests::ambiguous_installations_invalid_json_and_unsupported_versions_fail_closed ... ok
+test usage::desktop::tests::cli_session_requires_matching_non_secret_account_and_organization ... ok
+test usage::desktop::tests::fallback_policy_does_no_disk_work_for_ready_code_inactive_desktop_or_custom_accounts ... ok
+test usage::desktop::tests::expired_or_rejected_local_observations_are_not_retained_by_the_monitor ... ok
+test usage::desktop::tests::history_for_an_organization_shared_by_known_accounts_is_ambiguous ... ok
+test usage::desktop::tests::latest_sample_cannot_borrow_a_quota_from_an_older_account ... ok
+test usage::desktop::tests::log_reads_are_bounded_and_conflicting_latest_samples_are_not_guessed ... ok
+test usage::desktop::tests::migrated_desktop_reads_its_log_outside_the_data_folder ... ok
+test usage::desktop::tests::old_future_and_pre_login_samples_never_become_current_usage ... ok
+test usage::desktop::tests::msix_and_migrated_roots_do_not_resurrect_old_installations ... ok
+test usage::desktop::tests::recent_desktop_only_quota_keeps_zero_sample_time_and_unknown_resets ... ok
+test usage::monitor::cache_tests::a_rejected_query_keeps_the_percentage ... ok
+test usage::monitor::cache_tests::the_last_reading_survives_a_restart_until_it_resets ... ok
+test usage::tests::antigravity_ide_uses_model_quota_without_inventing_cadence ... ok
+test usage::tests::antigravity_only_reports_measured_gemini_buckets ... ok
+test usage::tests::claude_missing_window_does_not_become_zero ... ok
+test usage::desktop::tests::switching_from_desktop_to_code_after_inactivity_clears_the_old_local_account ... ok
+test usage::tests::claude_real_quota_preserves_zero_and_reset_times ... ok
+test usage::tests::codex_weekly_only_primary_keeps_its_duration ... ok
+test usage::tests::gemini_cli_keeps_pro_and_flash_distinct ... ok
+test usage::tests::invalid_percentage_is_ignored ... ok
+test usage::tests::claude_native_console_and_desktop_images_are_distinguished_without_path_guesses ... ok
+test usage::tests::local_codex_weekly_window_is_classified_by_duration ... ok
+test usage::tests::opencode_failed_refresh_keeps_measured_quotas_stale_but_logout_clears_them ... ok
+test usage::tests::opencode_go_credentials_ignore_saved_zen_keys ... ok
+test usage::tests::opencode_ignores_unmeasured_lanes ... ok
+test usage::tests::opencode_go_reads_official_absolute_resets_and_rejects_overflowing_legacy_dates ... ok
+test usage::tests::opencode_missing_or_invalid_windows_never_become_a_quota ... ok
+test usage::tests::opencode_never_reuses_oauth_dummy_keys_or_another_providers_credentials ... ok
+test usage::tests::opencode_only_shows_measured_go_quotas_for_a_running_client ... ok
+test usage::tests::zai_clamps_percentage_and_computes_fallback_from_usage_details ... ok
+test usage::tests::zai_coding_plan_parses_real_sample_fixture_with_five_hour_and_weekly_windows ... ok
+test usage::tests::zai_handles_missing_windows_unknown_types_and_unsuccessful_envelope ... ok
+test usage::tests::opencode_reads_native_windows_xdg_storage_without_changing_environment ... ok
+test usage::tests::zai_only_shows_measured_quotas_for_a_running_client ... ok
+test usage::tests::zai_key_extraction_and_file_parsing ... ok
+test weather::card::tests::native_weather_cards_retain_windows_clip_the_sky_and_bound_materials ... ignored, Offscreen weather cards only; no location, network, real Dock or focus changes
+test weather::card::tests::empty_full_weather_card_omits_placeholder_dash_and_widens_text_column ... ok
+test weather::card::tests::same_surface_invalidates_when_theme_look_changes_but_not_on_translation ... ok
+test weather::placement::tests::cards_share_the_reserved_run_in_their_order_without_overlapping ... ok
+test weather::placement::tests::compact_weather_is_shorter_only_along_the_bottom ... ok
+test weather::placement::tests::weather_aligns_with_icons_when_edge_padding_is_deeper_for_indicators ... ok
+test weather::placement::tests::weather_only_dock_has_no_phantom_magnification ... ok
+test weather::popup::data::tests::backup_without_today_extrema_still_opens_on_current_conditions ... ok
+test weather::popup::data::tests::current_and_selected_hours_never_take_the_daily_weather_code ... ok
+test weather::placement::tests::weather_stays_inside_glass_without_overlapping_magnified_icons ... ok
+test weather::popup::data::tests::fahrenheit_converts_every_temperature_without_changing_cached_data_or_other_units ... ok
+test weather::popup::data::tests::presentation_is_bounded_omits_past_hours_and_marks_old_data ... ok
+test weather::popup::data::tests::day_selection_updates_details_pages_and_never_reuses_current_values ... ok
+test weather::popup::layout::tests::forecast_panel_fits_negative_monitors_side_docks_and_scaling ... ok
+test weather::popup::performance::measure_weather_retained_ui_in_release ... ignored, Release-only performance sample: hidden HWNDs, no network/location/focus or live app changes
+test weather::popup::tests::native_forecast_panel_retains_on_moves_tracks_material_and_releases_resources ... ignored, Hidden owned popup only: no focus, capture, location, network or live Dock changes
+test weather::popup::data::tests::windows_formats_iana_hours_across_midnight_and_dst_without_a_pc_zone ... ok
+test accessories::usb::io::tests::g305_sequence_tolerates_slow_radio_replies_with_a_bounded_budget ... ok
+test usage::auth_tests::gemini_stops_after_a_rejected_account_lookup_and_classifies_auth_errors ... ok
+
+test result: ok. 386 passed; 0 failed; 111 ignored; 0 measured; 0 filtered out; finished in 8.84s
+
+
+running 77 tests
+test config::tests::click_shows_windows_defaults_on_and_keeps_the_macos_choice ... ok
+test config::tests::dark_island_popups_default_to_on_and_explicit_off_is_preserved ... ok
+test config::tests::display_scope_preserves_older_defaults_and_round_trips_without_changing_other_choices ... ok
+test config::tests::aurora_migrates_to_liquid_glass_for_both_surfaces ... ok
+test config::tests::dock_clock_is_off_and_cards_keep_their_dragged_order ... ok
+test config::tests::dock_preferences_round_trip_and_unknown_presets_fall_back ... ok
+test config::tests::explicitly_enabled_intelligent_hiding_survives_round_trip ... ok
+test config::tests::dock_geometry_preferences_preserve_defaults_and_accept_small_icons ... ok
+test config::tests::genie_should_be_on_by_default ... ok
+test config::tests::genie_speed_defaults_to_fast_and_preserves_saved_choices ... ok
+test config::tests::explorer_and_start_icons_have_their_defaults_and_read_unknown_values_so ... ok
+test config::tests::icon_tile_scale_applies_to_all_densities_without_changing_slot_size ... ok
+test config::tests::icon_tile_scale_clamps_without_altering_dock_size_or_magnification ... ok
+test config::tests::icon_tiles_are_off_and_keep_only_valid_choices ... ok
+test config::tests::island_shelf_defaults_to_off_and_explicit_on_is_preserved ... ok
+test config::tests::legacy_visible_mode_and_retired_banner_preferences_are_preserved ... ok
+test config::tests::max_scale_should_be_one_when_magnification_is_off ... ok
+test config::tests::missing_icon_tile_scale_in_old_config_defaults_to_100 ... ok
+test config::tests::older_configs_use_the_fast_default_dock_speed ... ok
+test config::tests::new_installs_use_intelligent_hiding_and_existing_modes_are_preserved ... ok
+test config::tests::menu_bar_extras_start_on_and_keep_saved_choices ... ok
+test config::tests::other_displays_bars_dim_only_when_chosen ... ok
+test config::tests::sanitized_should_clamp_icon_size ... ok
+test config::tests::sanitized_should_forget_a_blank_clock_target ... ok
+test config::tests::other_workspaces_are_opt_in_and_preserved_when_saving ... ok
+test config::tests::retired_bluetooth_visibility_does_not_override_system_status ... ok
+test config::tests::sanitized_should_forget_a_blank_shortcuts_folder ... ok
+test config::tests::sanitized_should_never_magnify_below_the_icon_size ... ok
+test config::tests::santa_is_enabled_by_default_without_replacing_saved_mascot_choices ... ok
+test config::tests::the_appearance_follows_windows_unless_chosen ... ok
+test config::tests::the_clock_opens_notifications_and_the_bell_is_off_unless_chosen ... ok
+test config::tests::the_dock_stays_at_the_bottom_unless_moved ... ok
+test config::tests::the_local_music_player_is_always_shown_by_default_and_preserves_saved_choice ... ok
+test config::tests::the_menu_bar_is_on_every_display_unless_turned_off ... ok
+test config::tests::the_menu_bar_stays_visible_unless_another_mode_is_chosen ... ok
+test config::tests::the_menu_bar_shares_the_dock_theme_unless_given_its_own ... ok
+test config::tests::the_music_visualizer_is_on_by_default_and_preserves_saved_choice ... ok
+test config::tests::the_pinned_apps_divider_is_on_by_default_and_preserves_saved_choices ... ok
+test config::tests::the_system_monitor_is_off_unless_chosen ... ok
+test config::tests::supported_languages_round_trip_without_changing_other_settings ... ok
+test look::tests::resolve_enables_backdrop_blur_for_all_themes_when_available ... ok
+test config::tests::window_previews_default_to_multiple_windows_and_keep_saved_choices ... ok
+test look::tests::resolve_turns_solid_only_for_auto_when_host_backdrop_is_unavailable ... ok
+test search::tests::a_new_install_starts_with_spotlight_only ... ok
+test search::tests::parses_hotkeys ... ok
+test search::tests::an_older_file_gets_the_defaults_and_choices_round_trip ... ok
+test search::tests::unsafe_or_out_of_range_values_are_replaced ... ok
+test search::tests::the_style_says_what_takes_the_shortcut_and_the_windows_key ... ok
+test store::tests::a_byte_order_mark_does_not_make_a_valid_file_unreadable ... ok
+test store::tests::accessory_monitoring_is_opt_in_and_its_preference_round_trips ... ok
+test store::tests::a_busy_writer_keeps_the_last_complete_configuration ... ok
+test store::tests::load_fills_missing_fields_and_preserves_legacy_visibility ... ok
+test store::tests::load_should_fail_on_invalid_json ... ok
+test store::tests::dock_position_by_display_resolves_sanitizes_and_updates_via_settings ... ok
+test store::tests::load_should_read_an_unknown_language_as_auto ... ok
+test store::tests::an_unreadable_file_is_set_aside_instead_of_blocking_every_save ... ok
+test store::tests::load_should_read_dock_groups ... ok
+test store::tests::load_should_read_files_written_before_camel_case_keys ... ok
+test store::tests::load_should_read_french ... ok
+test store::tests::load_should_give_older_files_the_new_behavior_defaults ... FAILED
+test store::tests::load_should_read_german ... ok
+test store::tests::load_should_read_the_shortcuts_folder ... ok
+test store::tests::load_should_read_show_minimized ... ok
+test store::tests::load_should_read_the_behavior_settings ... ok
+test store::tests::load_should_return_none_when_file_is_missing ... ok
+test store::tests::load_should_read_turned_off_update_checks ... ok
+test store::tests::save_then_load_should_round_trip ... ok
+test store::tests::pinned_folders_sanitize_dedup_and_survive_settings_patch ... ok
+test store::tests::settings_patch_keeps_dock_edits_made_since_opening ... ok
+test store::tests::retired_status_overrides_are_ignored_without_changing_other_preferences ... ok
+test weather::tests::automatic_city_tracks_its_fix_without_overriding_the_manual_city ... ok
+test weather::tests::temperature_units_preserve_old_defaults_and_round_trip ... ok
+test weather::tests::weather_city_is_explicit_preserves_auto_fix_and_validates_saved_data ... ok
+test weather::tests::weather_is_enabled_by_default_and_saves_only_a_valid_coarse_fix ... ok
+test store::tests::settings_patch_keeps_the_dock_groups ... ok
+test store::tests::persistent_replacement_failure_reports_the_cause_and_preserves_saved_preferences ... ok
+test store::tests::settings_save_survives_a_brief_windows_reader_blocking_replacement ... ok
+
+failures:
+
+---- store::tests::load_should_give_older_files_the_new_behavior_defaults stdout ----
+
+thread 'store::tests::load_should_give_older_files_the_new_behavior_defaults' (6668) panicked at crates\muelle-config\src\store\tests.rs:257:5:
+assertion failed: config.check_updates
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    store::tests::load_should_give_older_files_the_new_behavior_defaults
+
+test result: FAILED. 76 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.54s
+
