@@ -15,8 +15,7 @@ import {
   type StartIcon,
   type GenieSpeed,
   type MascotCharacter,
-  type IslandStyle, type IslandPosition, type PlayerStyle,
-  type UsageGrouping, type UsageGauge, type ClockFormat,
+  type ClockFormat,
   type Language,
   type UpdateInfo,
   type WindowsPreferences,
@@ -25,8 +24,6 @@ import {
   ICON_TILE_SCALE,
   DOCK_EDGE_GAP,
   DOCK_WINDOW_GAP,
-  USAGE_SPACING,
-  USAGE_INNER_SPACING,
   MAX_MAGNIFIED_SIZE,
   type IconProblem,
   type MenuBarIcon,
@@ -55,10 +52,11 @@ import {
 import { Card, FeatureTile, FeatureTiles, Row, Segmented, Select, Slider, SubRow, Toggle, VisualChoices } from "./controls";
 import {
   AccessoriesTilePreview, DisplaysTilePreview, DockClockPreview, DockDensityPreview, DockIconsPreview, DockItemPreview, DockPreview, dockWidgets, HidingPreview, HoverPreview,
-  IslandPreview, MascotPreview, MenuIconPreview, MonitorTilePreview, MusicTilePreview, MusicVisualizerPreview, NotificationsTilePreview, PlayerStylePreview, SettingIcon,
-  SpeedPreview, ThemePreview, UsageGaugePreview, UsageTilePreview, IconStylePreview, TintSwatches,
+  MascotPreview, MenuIconPreview, MonitorTilePreview, MusicTilePreview, NotificationsTilePreview, SettingIcon,
+  SpeedPreview, ThemePreview, UsageTilePreview, IconStylePreview, TintSwatches,
 } from "./visuals";
 import { type SectionId, SectionIcon } from "./icons";
+import { MacIslandSection } from "./MacIslandSection";
 import { SearchSection } from "./SearchSection";
 import { UpdateBanner } from "./UpdateBanner";
 import { WallpaperGallery } from "./WallpaperGallery";
@@ -413,31 +411,6 @@ export function App() {
   };
   const menuIcon = config.menuBarIcon ?? "windows";
   const iconShown = config.menuBarCircle ?? true;
-  const ownMenuBarTheme = config.menuBarAppearance != null;
-  // The island needs the menu bar and something to put in it.
-  const islandAvailable = config.menuBar && (config.menuBarMusic || config.aiUsage);
-  const islandShown = islandAvailable && (config.menuBarIsland ?? true);
-  // Unless one was chosen, each style keeps its own place.
-  const islandPosition = config.menuBarIslandPosition && config.menuBarIslandPosition !== "auto"
-    ? config.menuBarIslandPosition
-    : config.menuBarIslandStyle === "bubble" ? "right" : "center";
-  // Separate from the island, the AI usage shows even while the island is hidden.
-  const usageAvailable = config.menuBar && config.aiUsage;
-  const usageSeparate = usageAvailable && (config.menuBarUsageSeparate ?? false);
-  const usagePosition = config.menuBarUsagePosition && config.menuBarUsagePosition !== "auto"
-    ? config.menuBarUsagePosition
-    : "right";
-  const usageGrouping = config.menuBarUsageGrouping ?? "together";
-  // The border needs a capsule per AI. Elsewhere the classic design stands in
-  // for it, and the saved choice stays as it was.
-  const borderOffered = usageSeparate && usageGrouping === "capsules";
-  const savedGauge = config.menuBarUsageGauge ?? "classic";
-  const usageGauge = savedGauge === "border" && !borderOffered ? "classic" : savedGauge;
-  const gaugeChoices: readonly UsageGauge[] = borderOffered ? ["classic", "ring", "border"] : ["classic", "ring"];
-  const usageShown = usageAvailable && (usageSeparate || islandShown);
-  const usageInNotch = !usageSeparate && config.menuBarIslandStyle !== "bubble";
-  const usageManualSpacing = config.menuBarUsageManualSpacing ?? false;
-  const playerShown = islandShown && config.menuBarMusic;
   const displays = windowsPreferences?.displays ?? [];
   const selectedDisplay = displays.find((display) => display.id.toLowerCase() === config.dockMonitor?.toLowerCase());
   const allDisplaysValue = "__all_displays__";
@@ -532,7 +505,7 @@ export function App() {
             <SettingIcon name="external" size={12} />
           </button>
           {projectError ? <p className="project-error" role="alert">{t.githubError}</p> : null}
-          <div className="sidebar-version"><span>Muelle</span><span>{version ? `v${version}` : ""}</span></div>
+          <div className="sidebar-version"><span>Mac Island &amp; Dock</span><span>{version ? `v${version}` : ""}</span></div>
         </footer>
       </aside>
 
@@ -557,32 +530,14 @@ export function App() {
             <>
               <Card>
                 <VisualChoices<Appearance>
-                  label={ownMenuBarTheme ? t.themeDock : t.theme}
+                  label={t.theme}
                   columns={3}
                   value={config.appearance ?? "auto"}
                   options={themeChoices}
                   onChange={(appearance) => update({ appearance })}
                 />
-                <p className="card-note row-hint">{ownMenuBarTheme ? t.themeDockHint : t.themeHint}</p>
-                <Row icon={<SettingIcon name="menu" />} label={t.menuBarThemeSame} hint={t.menuBarThemeSameHint}>
-                  <Toggle
-                    label={t.menuBarThemeSame}
-                    checked={!ownMenuBarTheme}
-                    // Turning it off starts from the dock's theme, so nothing
-                    // changes on screen until another theme is chosen.
-                    onChange={(same) => update({ menuBarAppearance: same ? null : config.appearance ?? "auto" })}
-                  />
-                </Row>
-                <SubRow label={t.menuBarTheme} stacked open={ownMenuBarTheme}>
-                  <VisualChoices<Appearance>
-                    label={t.menuBarTheme}
-                    hideLabel
-                    columns={3}
-                    value={config.menuBarAppearance ?? config.appearance ?? "auto"}
-                    options={themeChoices}
-                    onChange={(menuBarAppearance) => update({ menuBarAppearance })}
-                  />
-                </SubRow>
+                <p className="card-note row-hint">{t.themeHint}</p>
+                <p className="card-note row-hint">{t.midThemeShared}</p>
                 {config.menuBar ? (
                   <Row icon={<SettingIcon name="menu" />} label={t.menuBarWindowTint} hint={t.menuBarWindowTintHint}>
                     <Toggle
@@ -1193,221 +1148,7 @@ export function App() {
               ) : null}
             </>
           ) : section === "island" ? (
-            <>
-              <Card title={t.groupBehavior}>
-                {islandAvailable ? null : <p className="card-note row-hint">{t.islandNeeds}</p>}
-                <SubRow label={t.islandShow} hint={t.islandShowHint} open={islandAvailable}>
-                  <Toggle
-                    label={t.islandShow}
-                    checked={config.menuBarIsland ?? true}
-                    onChange={(menuBarIsland) => update({ menuBarIsland })}
-                  />
-                </SubRow>
-                <SubRow label={t.islandPosition} open={islandShown}>
-                  <Segmented<IslandPosition>
-                    label={t.islandPosition}
-                    value={islandPosition}
-                    options={[
-                      { value: "left", label: t.islandPositionLeft },
-                      { value: "center", label: t.islandPositionCenter },
-                      { value: "right", label: t.islandPositionRight },
-                    ]}
-                    onChange={(menuBarIslandPosition) => update({ menuBarIslandPosition })}
-                  />
-                </SubRow>
-                <SubRow label={t.menuBarIslandAiNotices} hint={t.menuBarIslandAiNoticesHint} open={config.menuBar}>
-                  <Toggle
-                    label={t.menuBarIslandAiNotices}
-                    checked={config.menuBarIslandAiNotices ?? false}
-                    onChange={(menuBarIslandAiNotices) => update({ menuBarIslandAiNotices })}
-                  />
-                </SubRow>
-                {/* Files dropped anywhere on the bar land on the shelf, with or without an island. */}
-                <SubRow label={t.menuBarShelf} hint={t.menuBarShelfHint} open={config.menuBar}>
-                  <Toggle
-                    label={t.menuBarShelf}
-                    checked={config.menuBarShelf ?? false}
-                    onChange={(menuBarShelf) => update({ menuBarShelf })}
-                  />
-                </SubRow>
-                <SubRow label={t.menuBarUsageSeparate} hint={t.menuBarUsageSeparateHint} open={usageAvailable}>
-                  <Toggle
-                    label={t.menuBarUsageSeparate}
-                    checked={config.menuBarUsageSeparate ?? false}
-                    onChange={(menuBarUsageSeparate) => update({ menuBarUsageSeparate })}
-                  />
-                </SubRow>
-                <SubRow label={t.menuBarUsagePosition} open={usageSeparate}>
-                  <Segmented<IslandPosition>
-                    label={t.menuBarUsagePosition}
-                    value={usagePosition}
-                    options={[
-                      { value: "left", label: t.islandPositionLeft },
-                      { value: "center", label: t.islandPositionCenter },
-                      { value: "right", label: t.islandPositionRight },
-                    ]}
-                    onChange={(menuBarUsagePosition) => update({ menuBarUsagePosition })}
-                  />
-                </SubRow>
-                <SubRow
-                  label={t.islandHoverExpand}
-                  hint={t.islandHoverExpandHint}
-                  open={islandShown || usageSeparate}
-                >
-                  <Toggle
-                    label={t.islandHoverExpand}
-                    checked={config.menuBarIslandHoverExpand ?? false}
-                    onChange={(menuBarIslandHoverExpand) => update({ menuBarIslandHoverExpand })}
-                  />
-                </SubRow>
-                <SubRow
-                  label={t.musicVisualizer}
-                  hint={t.musicVisualizerHint}
-                  open={playerShown}
-                  preview={
-                    <MusicVisualizerPreview on={config.menuBarMusicVisualizer ?? false} />
-                  }
-                >
-                  <Toggle
-                    label={t.musicVisualizer}
-                    checked={config.menuBarMusicVisualizer ?? false}
-                    onChange={(menuBarMusicVisualizer) => update({ menuBarMusicVisualizer })}
-                  />
-                </SubRow>
-              </Card>
-              {islandShown || usageSeparate ? (
-                <Card title={t.appearance}>
-                  <SubRow
-                    label={t.islandStyle}
-                    stacked
-                    open={islandShown}
-                  >
-                    <VisualChoices<IslandStyle>
-                      label={t.islandStyle}
-                      hideLabel
-                      value={config.menuBarIslandStyle}
-                      options={[
-                        { value: "notch", label: t.islandStyleNotch, preview: <IslandPreview style="notch" wallpaper={wallpaper} /> },
-                        { value: "bubble", label: t.islandStyleBubble, preview: <IslandPreview style="bubble" wallpaper={wallpaper} /> },
-                      ]}
-                      onChange={(menuBarIslandStyle) => update({ menuBarIslandStyle })}
-                    />
-                  </SubRow>
-                  <SubRow
-                    label={t.menuBarIslandMerged}
-                    hint={t.menuBarIslandMergedHint}
-                    open={islandShown && config.menuBarIslandStyle !== "bubble"}
-                  >
-                    <Toggle
-                      label={t.menuBarIslandMerged}
-                      checked={config.menuBarIslandMerged ?? false}
-                      onChange={(menuBarIslandMerged) => update({ menuBarIslandMerged })}
-                    />
-                  </SubRow>
-                  <SubRow
-                    label={t.menuBarIslandCoverTint}
-                    hint={t.menuBarIslandCoverTintHint}
-                    open={islandShown}
-                  >
-                    <Toggle
-                      label={t.menuBarIslandCoverTint}
-                      checked={config.menuBarIslandCoverTint ?? false}
-                      onChange={(menuBarIslandCoverTint) => update({ menuBarIslandCoverTint })}
-                    />
-                  </SubRow>
-                  <SubRow
-                    label={t.menuBarIslandDarkPopups}
-                    hint={t.menuBarIslandDarkPopupsHint}
-                    open={islandShown || usageSeparate}
-                  >
-                    <Toggle
-                      label={t.menuBarIslandDarkPopups}
-                      checked={config.menuBarIslandDarkPopups ?? true}
-                      onChange={(menuBarIslandDarkPopups) => update({ menuBarIslandDarkPopups })}
-                    />
-                  </SubRow>
-                  <SubRow label={t.menuBarPlayerStyle} stacked open={playerShown}>
-                    <VisualChoices<PlayerStyle>
-                      label={t.menuBarPlayerStyle}
-                      hideLabel
-                      value={config.menuBarPlayerStyle ?? "classic"}
-                      options={[
-                        { value: "classic", label: t.menuBarPlayerStyleClassic, preview: <PlayerStylePreview style="classic" wallpaper={wallpaper} /> },
-                        { value: "card", label: t.menuBarPlayerStyleCard, preview: <PlayerStylePreview style="card" wallpaper={wallpaper} /> },
-                      ]}
-                      onChange={(menuBarPlayerStyle) => update({ menuBarPlayerStyle })}
-                    />
-                  </SubRow>
-                  <SubRow label={t.menuBarUsageGrouping} open={usageSeparate}>
-                    <Segmented<UsageGrouping>
-                      label={t.menuBarUsageGrouping}
-                      value={usageGrouping}
-                      options={[
-                        { value: "together", label: t.menuBarUsageGroupingTogether },
-                        { value: "capsules", label: t.menuBarUsageGroupingCapsules },
-                      ]}
-                      onChange={(menuBarUsageGrouping) => update({ menuBarUsageGrouping })}
-                    />
-                  </SubRow>
-                  <SubRow label={t.menuBarUsageGauge} stacked open={usageShown}>
-                    <VisualChoices<UsageGauge>
-                      label={t.menuBarUsageGauge}
-                      hideLabel
-                      value={usageGauge}
-                      options={gaugeChoices.map((gauge) => ({
-                        value: gauge,
-                        label: gaugeName(t, gauge),
-                        preview: <UsageGaugePreview gauge={gauge} notch={usageInNotch} wallpaper={wallpaper} />,
-                      }))}
-                      onChange={(menuBarUsageGauge) => update({ menuBarUsageGauge })}
-                    />
-                  </SubRow>
-                  <SubRow label={t.menuBarUsagePercent} open={usageShown}>
-                    <Toggle
-                      label={t.menuBarUsagePercent}
-                      checked={config.menuBarUsagePercent ?? true}
-                      onChange={(menuBarUsagePercent) => update({ menuBarUsagePercent })}
-                    />
-                  </SubRow>
-                  <SubRow label={t.menuBarUsageWeekly} hint={t.menuBarUsageWeeklyHint} open={usageShown && (config.menuBarUsagePercent ?? true)}>
-                    <Toggle
-                      label={t.menuBarUsageWeekly}
-                      checked={config.menuBarUsageWeekly ?? false}
-                      onChange={(menuBarUsageWeekly) => update({ menuBarUsageWeekly })}
-                    />
-                  </SubRow>
-                  <SubRow label={t.menuBarUsageManualSpacing} open={usageShown}>
-                    <Toggle
-                      label={t.menuBarUsageManualSpacing}
-                      checked={usageManualSpacing}
-                      onChange={(menuBarUsageManualSpacing) => update({ menuBarUsageManualSpacing })}
-                    />
-                  </SubRow>
-                  <SubRow label={t.menuBarUsageSpacing} open={usageShown && usageManualSpacing}>
-                    <Slider
-                      label={t.menuBarUsageSpacing}
-                      value={config.menuBarUsageSpacing ?? 16}
-                      min={USAGE_SPACING.min}
-                      max={USAGE_SPACING.max}
-                      onChange={(menuBarUsageSpacing) => update({ menuBarUsageSpacing })}
-                    />
-                  </SubRow>
-                  <SubRow
-                    label={t.menuBarUsageInnerSpacing}
-                    hint={t.menuBarUsageInnerSpacingHint}
-                    open={usageShown && usageManualSpacing}
-                  >
-                    <Slider
-                      label={t.menuBarUsageInnerSpacing}
-                      value={config.menuBarUsageInnerSpacing ?? 6}
-                      min={USAGE_INNER_SPACING.min}
-                      max={USAGE_INNER_SPACING.max}
-                      onChange={(menuBarUsageInnerSpacing) => update({ menuBarUsageInnerSpacing })}
-                    />
-                  </SubRow>
-                </Card>
-              ) : null}
-            </>
+            <MacIslandSection t={t} config={config} update={update} />
           ) : section === "search" ? (
             <SearchSection
               t={t}
@@ -1553,7 +1294,8 @@ function updateHint(t: Texts, state: UpdateState, version: string): string {
   }
 }
 
-const SECTIONS: readonly SectionId[] = ["appearance", "dock", "windows", "menubar", "island", "search", "system"];
+// Mac Island & Dock: the island is the top bar, so Muelle's own menu bar has no page.
+const SECTIONS: readonly SectionId[] = ["appearance", "dock", "windows", "island", "search", "system"];
 
 const ICON_PROBLEMS: readonly IconProblem[] = ["format", "size", "square", "dimensions", "save"];
 /** What each refusal says. */
@@ -1608,17 +1350,6 @@ function withDisplayPosition(
   }
   if (choice !== "default") next[displayId] = choice;
   return next;
-}
-
-function gaugeName(t: Texts, gauge: UsageGauge): string {
-  switch (gauge) {
-    case "classic":
-      return t.menuBarUsageGaugeClassic;
-    case "ring":
-      return t.menuBarUsageGaugeRing;
-    case "border":
-      return t.menuBarUsageGaugeBorder;
-  }
 }
 
 /** Material presets style the shell; only explicit light/dark override Windows' app theme. */

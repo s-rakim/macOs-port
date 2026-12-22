@@ -7,7 +7,10 @@ param([switch]$Clean)
 
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
-$cxx = Join-Path $root 'toolchain\bin\clang++.exe'
+# Windhawk's compiler copied into toolchain\ (its clang++.exe), or an LLVM-MinGW
+# release there (x86_64-w64-mingw32-clang++.exe), as the CI build uses.
+$cxx = Join-Path $root 'toolchain\bin\x86_64-w64-mingw32-clang++.exe'
+if (-not (Test-Path $cxx)) { $cxx = Join-Path $root 'toolchain\bin\clang++.exe' }
 $build = Join-Path $root 'build'
 $dist = Join-Path $root 'dist'
 New-Item -ItemType Directory -Force $build, $dist | Out-Null
@@ -19,12 +22,16 @@ $common = @(
     '-D_WIN32_IE=0x0A00', '-DNTDDI_VERSION=0x0A000008', '-D__USE_MINGW_ANSI_STDIO=0',
     '-DWH_MOD', '-DWH_EDITING', '-DWIN32_LEAN_AND_MEAN', "-I$root\src\shim"
 )
+# C++/WinRT headers: Windhawk's compiler has them; for LLVM-MinGW they're
+# generated into toolchain\winrt (cppwinrt -in local -out toolchain\winrt).
+if (Test-Path "$root\toolchain\winrt\winrt") { $common += @('-isystem', "$root\toolchain\winrt") }
 
 function Compile($src, $obj, $extra) {
     $srcPath = Join-Path $root $src
     $objPath = Join-Path $build $obj
     if ((Test-Path $objPath) -and (Get-Item $objPath).LastWriteTime -gt (Get-Item $srcPath).LastWriteTime -and
-        (Get-Item $objPath).LastWriteTime -gt (Get-Item "$root\src\shim\windhawk_api.h").LastWriteTime) {
+        (Get-Item $objPath).LastWriteTime -gt (Get-Item "$root\src\shim\windhawk_api.h").LastWriteTime -and
+        ($src -notmatch 'runtime' -or (Get-Item $objPath).LastWriteTime -gt (Get-Item "$root\src\app\seed.inc").LastWriteTime)) {
         Write-Host "up to date: $obj"
         return
     }

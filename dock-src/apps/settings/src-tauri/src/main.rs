@@ -8,6 +8,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod diagnostics;
+mod island;
 mod navigation;
 mod search;
 mod wallpapers;
@@ -209,6 +210,12 @@ async fn check_update(
     app: tauri::AppHandle,
     pending: State<'_, PendingUpdate>,
 ) -> Result<Option<UpdateInfo>, String> {
+    // Mac Island & Dock: Muelle's releases would replace this fork (and its
+    // island), so it never offers them.
+    if !get_config().check_updates {
+        *pending.0.lock().map_err(|error| error.to_string())? = None;
+        return Ok(None);
+    }
     let update = app
         .updater()
         .map_err(|error| error.to_string())?
@@ -258,8 +265,7 @@ fn open_release_notes(url: String) -> Result<(), String> {
 #[tauri::command]
 async fn open_repository() -> Result<(), String> {
     tauri::async_runtime::spawn_blocking(|| {
-        launcher::open("https://github.com/crafter-station/Muelle")
-            .map_err(|error| error.to_string())
+        launcher::open("https://github.com/s-rakim/macOs-port").map_err(|error| error.to_string())
     })
     .await
     .map_err(|error| error.to_string())?
@@ -496,6 +502,10 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             get_config,
             log_frontend_error,
+            island::island_status,
+            island::island_set,
+            island::island_open_settings,
+            island::island_restart,
             navigation::settings_target,
             default_config,
             set_config,

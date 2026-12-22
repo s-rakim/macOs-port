@@ -54,7 +54,7 @@ function* elements(node) {
 }
 
 function fixture(section = "menubar", config = {}, save = async () => { }, galleryNative = {}) {
-  const states = [], refs = [], effects = [], timers = new Map(), calls = [], listeners = new Map(), nativeEvents = new Map();
+  const states = [], refs = [], effects = [], timers = new Map(), calls = [], native = [], listeners = new Map(), nativeEvents = new Map();
   let settingsTarget = galleryNative.settingsTarget ?? null;
   let stateIndex = 0, refIndex = 0, nextTimer = 0, now = 0, close;
   const loaded = { ...base, ...config };
@@ -67,13 +67,15 @@ function fixture(section = "menubar", config = {}, save = async () => { }, galle
     removeEventListener(event) { listeners.delete(event); },
     setTimeout(callback, delay) { const id = ++nextTimer; timers.set(id, { callback, delay, due: now + delay }); return id; },
     clearTimeout(id) { timers.delete(id); },
+    setInterval(callback, delay) { const id = ++nextTimer; timers.set(id, { callback, delay, due: now + delay }); return id; },
+    clearInterval(id) { timers.delete(id); },
   };
   globalThis.window = browser;
   const hooks = {
     ...React,
     useState(initial) {
       const index = stateIndex++;
-      if (!(index in states)) states[index] = !gallery && !weather && index === 0 ? { ...loaded } : !gallery && !weather && initial === "dock" ? section : initial;
+      if (!(index in states)) states[index] = !gallery && !weather && section !== "macIsland" && index === 0 ? { ...loaded } : !gallery && !weather && initial === "dock" ? section : initial;
       return [states[index], (value) => { states[index] = typeof value === "function" ? value(states[index]) : value; }];
     },
     useRef(initial) { const index = refIndex++; return refs[index] ??= { current: initial }; },
@@ -105,6 +107,11 @@ function fixture(section = "menubar", config = {}, save = async () => { }, galle
           case "get_config": return { ...loaded };
           case "settings_target": { const target = settingsTarget; settingsTarget = null; return target; }
           case "get_autostart": return false;
+          case "island_status": {
+            const island = galleryNative.island ?? {};
+            return { installed: island.installed ?? true, running: island.running ?? true, windhawk: island.windhawk ?? false, values: args.names.map(([name, usual]) => island.values?.[name] ?? usual) };
+          }
+          case "island_set": case "island_open_settings": case "island_restart": native.push(args ? [command, { ...args }] : [command]); return;
           case "windows_preferences": return {
             animations: true,
             displays: typeof galleryNative.displays === "function" ? galleryNative.displays() : galleryNative.displays ?? []
@@ -139,7 +146,7 @@ function fixture(section = "menubar", config = {}, save = async () => { }, galle
     const module = { exports: {} };
     modules.set(filename, module);
     compiled.get(filename)((id) => {
-      if (id === "react" && (filename === path.join(source, "App.tsx") || gallery && filename === path.join(source, "WallpaperGallery.tsx") || weather && filename === path.join(source, "WeatherSettings.tsx") || section === "searchSection" && filename === path.join(source, "SearchSection.tsx"))) return hooks;
+      if (id === "react" && (filename === path.join(source, "App.tsx") || gallery && filename === path.join(source, "WallpaperGallery.tsx") || weather && filename === path.join(source, "WeatherSettings.tsx") || section === "searchSection" && filename === path.join(source, "SearchSection.tsx") || section === "macIsland" && filename === path.join(source, "MacIslandSection.tsx"))) return hooks;
       if (id in mocks) return mocks[id];
       if (!id.startsWith(".")) return require(id);
       const resolved = path.resolve(path.dirname(filename), id);
@@ -151,6 +158,7 @@ function fixture(section = "menubar", config = {}, save = async () => { }, galle
   const { WallpaperGallery } = load(path.join(source, "WallpaperGallery.tsx"));
   const { WeatherSettings } = load(path.join(source, "WeatherSettings.tsx"));
   const { SearchSection } = load(path.join(source, "SearchSection.tsx"));
+  const { MacIslandSection } = load(path.join(source, "MacIslandSection.tsx"));
   function render() {
     stateIndex = refIndex = 0; effects.length = 0;
     return gallery ? WallpaperGallery({ texts: texts[loaded.language], onApplied: (preview) => wallpaperPreviews.push(preview) })
@@ -161,11 +169,16 @@ function fixture(section = "menubar", config = {}, save = async () => { }, galle
           onChange: (patch) => { loaded.search = { ...loaded.search, ...patch }; calls.push(patch); },
           flush: async () => true,
         })
+      : section === "macIsland" ? MacIslandSection({
+          t: texts[loaded.language],
+          config: loaded,
+          update: (patch) => { Object.assign(loaded, patch); calls.push(patch); },
+        })
       : App();
   }
   function find(predicate) { const node = [...elements(render())].find(predicate); assert.ok(node); return node; }
   return {
-    calls, timers, render, module: (name) => load(path.join(source, name)), themes: nativeWindow.themes, wallpaperCalls, wallpaperPreviews, slideshowCalls, clockPicks, mascotPreviews, iconPicks, weatherCalls,
+    calls, native, timers, render, module: (name) => load(path.join(source, name)), themes: nativeWindow.themes, wallpaperCalls, wallpaperPreviews, slideshowCalls, clockPicks, mascotPreviews, iconPicks, weatherCalls,
     external(patch) { Object.assign(loaded, patch); },
     async focus() { listeners.get("focus")?.(); await settle(); },
     async weatherTarget() { settingsTarget = "weather"; nativeEvents.get("settings-navigation")?.(); await settle(); },
@@ -175,7 +188,7 @@ function fixture(section = "menubar", config = {}, save = async () => { }, galle
     button(text) { find((node) => node.type === "button" && node.props.children === text).props.onClick(); },
     input(label, value) { find((node) => node.type === "input" && node.props["aria-label"] === label).props.onChange({ target: { value } }); },
     submit() { find((node) => node.type === "form").props.onSubmit({ preventDefault() { } }); },
-    body() { return gallery || weather ? render() : find((node) => node.props.className === "content-body"); },
+    body() { return gallery || weather || section === "macIsland" ? render() : find((node) => node.props.className === "content-body"); },
     fire(delay) { for (const [id, timer] of [...timers]) if (timer.delay === delay) { timers.delete(id); timer.callback(); } },
     async advance(ms) {
       const until = now + ms;
@@ -230,7 +243,8 @@ test("a pending desktop preview cannot overwrite a new wallpaper chosen in Setti
 });
 
 test("each section renders only its own controls, in every language and visibility state", () => {
-  const markers = { appearance: "themeHint", dock: "size", windows: "genie", menubar: "menuBarShow", island: "islandShow", search: "searchEnabledHint", system: "autostart" };
+  // Mac Island & Dock: no menu bar page; the island page is Mac Island's.
+  const markers = { appearance: "themeHint", dock: "size", windows: "genie", island: "midIslandShow", search: "searchEnabledHint", system: "autostart" };
   for (const language of Object.keys(texts)) for (const menuBar of [true, false]) {
     for (const section of Object.keys(markers)) {
       const view = fixture(section, { language, menuBar });
@@ -495,38 +509,6 @@ test("Bluetooth has no duplicate setting even with an old saved visibility overr
   }
 });
 
-test("retired Windows status-item overrides expose no controls and create no save", async () => {
-  for (const language of Object.keys(texts)) for (const old of [null, false, true]) {
-    const view = fixture("menubar", {
-      language, menuBarSearch: old, menuBarTaskView: old,
-      menuBarWidgets: old, menuBarBatteryPercent: old, menuBarIconAnimation: old
-    });
-    const unmount = await view.mount();
-    try {
-      const controls = [...elements(view.body())].filter((node) => "checked" in node.props);
-      assert.deepEqual(controls.map((node) => node.props.label), [texts[language].menuBarShow,
-      texts[language].menuBarMusic, texts[language].aiUsage,
-      texts[language].accessoryBattery, texts[language].menuBarSystemMonitor,
-      texts[language].menuBarNotifications, texts[language].menuBarAllDisplays,
-      texts[language].menuBarDimInactive,
-      texts[language].menuBarLocalMusic,
-      texts[language].menuBarCircle, texts[language].menuBarCircleMenu,
-      texts[language].menuBarCircleExtraActions]);
-      const island = fixture("island", {
-        language, menuBarMusic: true, aiUsage: true, menuBarSearch: old, menuBarTaskView: old,
-        menuBarWidgets: old, menuBarBatteryPercent: old, menuBarIconAnimation: old, menuBarIslandShadow: old
-      });
-      assert.deepEqual([...elements(island.body())].filter((node) => "checked" in node.props).map((node) => node.props.label),
-        [texts[language].islandShow, texts[language].menuBarIslandAiNotices, texts[language].menuBarShelf, texts[language].menuBarUsageSeparate, texts[language].islandHoverExpand,
-        texts[language].musicVisualizer, texts[language].menuBarIslandMerged, texts[language].menuBarIslandCoverTint, texts[language].menuBarIslandDarkPopups, texts[language].menuBarUsagePercent, texts[language].menuBarUsageWeekly, texts[language].menuBarUsageManualSpacing]);
-      view.fire(32);
-      await settle();
-      assert.deepEqual(view.calls, []);
-      assert.equal(await view.close(), false);
-    } finally { unmount(); }
-  }
-});
-
 test("menu bar extras keep their defaults and each saves only its own choice", async () => {
   const view = fixture("menubar");
   const unmount = await view.mount();
@@ -549,231 +531,6 @@ test("menu bar extras keep their defaults and each saves only its own choice", a
     await settle();
     assert.deepEqual(view.calls.at(-1), { [extraKey]: true });
   } finally { unmount(); }
-});
-
-test("the Island section explains what it needs instead of going blank", () => {
-  for (const language of Object.keys(texts)) for (const menuBar of [false, true])
-    for (const menuBarMusic of [false, true]) for (const aiUsage of [false, true])
-      for (const menuBarIslandStyle of ["notch", "bubble"]) {
-        const t = texts[language];
-        const view = fixture("island", { language, menuBar, menuBarMusic, aiUsage, menuBarIslandStyle });
-        const nodes = [...elements(view.body())];
-        const shown = menuBar && (menuBarMusic || aiUsage);
-        assert.equal(nodes.some((node) => node.props.children === t.islandNeeds), !shown);
-        const row = (label) => nodes.find((node) => node.props.label === label && "open" in node.props);
-        const open = (label) => row(label).props.open;
-        assert.deepEqual(nodes.filter((node) => node.props.title).map((node) => node.props.title),
-          shown ? [t.groupBehavior, t.appearance] : [t.groupBehavior]);
-        if (shown) {
-          assert.equal(open(t.islandStyle), true);
-        } else {
-          assert.equal(row(t.islandStyle), undefined);
-        }
-        assert.equal(open(t.islandHoverExpand), shown);
-        assert.equal(open(t.musicVisualizer), menuBar && menuBarMusic);
-        // The Claude notices need only the menu bar.
-        assert.equal(open(t.menuBarIslandAiNotices), menuBar);
-        // So does the shelf: files can be dropped on the bar without an island.
-        assert.equal(open(t.menuBarShelf), menuBar);
-      }
-});
-
-test("the AI usage controls show only where they apply, with or without the island", () => {
-  const t = texts.en;
-  for (const menuBar of [false, true]) for (const aiUsage of [false, true])
-    for (const menuBarIsland of [false, true]) for (const menuBarUsageSeparate of [false, true])
-      for (const menuBarUsageGrouping of ["together", "capsules"])
-        for (const menuBarUsageGauge of ["classic", "ring", "border"]) {
-          const config = {
-            menuBar, aiUsage, menuBarMusic: true, menuBarIsland,
-            menuBarUsageSeparate, menuBarUsageGrouping, menuBarUsageGauge
-          };
-          const state = JSON.stringify(config);
-          const view = fixture("island", config);
-          const nodes = [...elements(view.body())];
-          const row = (label) => nodes.find((node) => node.props.label === label && "open" in node.props);
-          const open = (label) => Boolean(row(label)?.props.open);
-          const available = menuBar && aiUsage;
-          const separate = available && menuBarUsageSeparate;
-          const islandShown = menuBar && menuBarIsland;
-          assert.equal(open(t.menuBarUsageSeparate), available, state);
-          assert.equal(open(t.menuBarUsagePosition), separate, state);
-          assert.equal(open(t.menuBarUsageGrouping), separate, state);
-          assert.equal(open(t.menuBarUsageGauge), available && (separate || islandShown), state);
-          assert.equal(nodes.some((node) => node.props.title === t.appearance), islandShown || separate, state);
-          if (open(t.menuBarUsageGauge)) {
-            const gauge = nodes.find((node) => node.props.label === t.menuBarUsageGauge && "options" in node.props);
-            const border = separate && menuBarUsageGrouping === "capsules";
-            assert.deepEqual(gauge.props.options.map((option) => option.value),
-              border ? ["classic", "ring", "border"] : ["classic", "ring"], state);
-            assert.equal(gauge.props.value, menuBarUsageGauge === "border" && !border ? "classic" : menuBarUsageGauge, state);
-          }
-          assert.deepEqual(view.calls, [], state);
-        }
-});
-
-test("the AI usage choices start separate off, on the right, together and classic, and each saves only itself", async () => {
-  const t = texts.en;
-  const view = fixture("island", { aiUsage: true, menuBarUsagePosition: "auto" });
-  const unmount = await view.mount();
-  try {
-    const control = (label) => [...elements(view.body())].find((node) =>
-      node.props.label === label && typeof node.props.onChange === "function");
-    const change = async (label, value, patch) => {
-      view.change(label, value);
-      view.fire(32);
-      await settle();
-      assert.deepEqual(view.calls.at(-1), patch);
-    };
-    assert.equal(control(t.menuBarUsageSeparate).props.checked, false);
-    assert.equal(control(t.menuBarUsageGauge).props.value, "classic");
-    await change(t.menuBarUsageSeparate, true, { menuBarUsageSeparate: true });
-    assert.equal(control(t.menuBarUsagePosition).props.value, "right");
-    assert.equal(control(t.menuBarUsageGrouping).props.value, "together");
-    await change(t.menuBarUsagePosition, "left", { menuBarUsagePosition: "left" });
-    await change(t.menuBarUsageGrouping, "capsules", { menuBarUsageGrouping: "capsules" });
-    await change(t.menuBarUsageGauge, "border", { menuBarUsageGauge: "border" });
-    const html = renderToStaticMarkup(view.body());
-    assert.equal((html.match(/class="gauge-rim"/g) ?? []).length, 1, "only the border preview draws a rim");
-    // Back in one capsule the border no longer applies, but stays saved.
-    await change(t.menuBarUsageGrouping, "together", { menuBarUsageGrouping: "together" });
-    assert.equal(control(t.menuBarUsageGauge).props.value, "classic");
-    await change(t.menuBarUsageGrouping, "capsules", { menuBarUsageGrouping: "capsules" });
-    assert.equal(control(t.menuBarUsageGauge).props.value, "border");
-  } finally { unmount(); }
-});
-
-test("percentage design previews match the dock order and shape in notch and capsule modes", () => {
-  const snippet = (html, gauge) => {
-    const start = html.indexOf(`data-gauge="${gauge}"`);
-    assert.notEqual(start, -1, `missing preview for ${gauge}`);
-    const end = html.indexOf('</span></span>', start);
-    return html.slice(start, end);
-  };
-  const notchHtml = renderToStaticMarkup(fixture("island", {
-    menuBar: true, aiUsage: true, menuBarIsland: true, menuBarIslandStyle: "notch", menuBarUsageSeparate: false,
-  }).body());
-  const notchClassic = snippet(notchHtml, "classic");
-  assert.match(notchHtml, /class="island-notch gauge-notch" data-gauge="classic"/);
-  assert.ok(
-    notchClassic.indexOf("<img ") < notchClassic.indexOf("<b>40%</b>")
-    && notchClassic.indexOf("<b>40%</b>") < notchClassic.indexOf('class="bar-ring"'),
-    "notch classic shows logo, percentage, then ring",
-  );
-  const notchRing = snippet(notchHtml, "ring");
-  assert.match(notchHtml, /class="island-notch gauge-notch" data-gauge="ring"/);
-  assert.equal(notchRing.includes("<img "), false, "ring omits provider logo");
-  assert.ok(
-    notchRing.indexOf('class="bar-ring"') < notchRing.indexOf("<b>40%</b>"),
-    "ring shows circle before percentage, matching the dock",
-  );
-
-  for (const config of [
-    { menuBar: true, aiUsage: true, menuBarIsland: true, menuBarIslandStyle: "bubble", menuBarUsageSeparate: false },
-    { menuBar: true, aiUsage: true, menuBarIsland: true, menuBarIslandStyle: "notch", menuBarUsageSeparate: true, menuBarUsageGrouping: "capsules" },
-  ]) {
-    const html = renderToStaticMarkup(fixture("island", config).body());
-    const classic = snippet(html, "classic");
-    assert.match(html, /class="island-bubble gauge-capsule" data-gauge="classic"/);
-    assert.equal(classic.includes('class="bar-ring"'), false, "capsule classic omits the ring");
-    assert.ok(classic.indexOf("<img ") < classic.indexOf("<b>40%</b>"), "capsule classic shows logo then percentage");
-    const ring = snippet(html, "ring");
-    assert.equal(ring.includes("<img "), false, "capsule ring omits provider logo");
-    assert.ok(ring.indexOf('class="bar-ring"') < ring.indexOf("<b>40%</b>"), "capsule ring shows circle before percentage");
-  }
-});
-
-test("the AI spacing sliders show only when adjusted by hand, and each choice saves only itself", async () => {
-  const t = texts.en;
-  const sliders = [t.menuBarUsageSpacing, t.menuBarUsageInnerSpacing];
-  const open = (view, label) => Boolean([...elements(view.body())].find((node) =>
-    node.props.label === label && "open" in node.props)?.props.open);
-  for (const menuBar of [false, true]) for (const aiUsage of [false, true])
-    for (const menuBarIsland of [false, true]) for (const menuBarUsageSeparate of [false, true])
-      for (const menuBarUsageManualSpacing of [false, true]) {
-        const config = { menuBar, aiUsage, menuBarMusic: true, menuBarIsland, menuBarUsageSeparate, menuBarUsageManualSpacing };
-        const state = JSON.stringify(config);
-        const view = fixture("island", config);
-        const shown = menuBar && aiUsage && (menuBarUsageSeparate || menuBarIsland);
-        assert.equal(open(view, t.menuBarUsageManualSpacing), shown, state);
-        for (const label of sliders) assert.equal(open(view, label), shown && menuBarUsageManualSpacing, state);
-      }
-  const view = fixture("island", { aiUsage: true });
-  const unmount = await view.mount();
-  try {
-    const control = (label) => [...elements(view.body())].find((node) =>
-      node.props.label === label && typeof node.props.onChange === "function");
-    const change = async (label, value, patch) => {
-      view.change(label, value);
-      view.fire(32);
-      await settle();
-      assert.deepEqual(view.calls.at(-1), patch);
-    };
-    assert.equal(control(t.menuBarUsageManualSpacing).props.checked, false);
-    await change(t.menuBarUsageManualSpacing, true, { menuBarUsageManualSpacing: true });
-    for (const [label, value, min, max] of [[t.menuBarUsageSpacing, 16, 0, 48], [t.menuBarUsageInnerSpacing, 6, 0, 24]]) {
-      const { props } = control(label);
-      assert.deepEqual([props.value, props.min, props.max], [value, min, max], label);
-    }
-    await change(t.menuBarUsageSpacing, 48, { menuBarUsageSpacing: 48 });
-    await change(t.menuBarUsageInnerSpacing, 0, { menuBarUsageInnerSpacing: 0 });
-  } finally { unmount(); }
-});
-
-test("the player design and the merged island show only where they apply, and each saves only itself", async () => {
-  const t = texts.en;
-  const row = (view, label) => [...elements(view.body())].find((node) => node.props.label === label && "open" in node.props);
-  for (const menuBar of [false, true]) for (const menuBarMusic of [false, true]) for (const aiUsage of [false, true])
-    for (const menuBarIsland of [false, true]) for (const menuBarUsageSeparate of [false, true])
-      for (const menuBarIslandStyle of [undefined, "notch", "bubble"]) {
-        const config = { menuBar, menuBarMusic, aiUsage, menuBarIsland, menuBarUsageSeparate, menuBarIslandStyle };
-        const state = JSON.stringify(config);
-        const view = fixture("island", config);
-        const player = menuBar && menuBarMusic && menuBarIsland;
-        const islandShown = menuBar && (menuBarMusic || aiUsage) && menuBarIsland;
-        const usageSeparate = menuBar && aiUsage && menuBarUsageSeparate;
-        assert.equal(Boolean(row(view, t.menuBarPlayerStyle)?.props.open), player, state);
-        assert.equal(Boolean(row(view, t.menuBarIslandMerged)?.props.open), islandShown && menuBarIslandStyle !== "bubble", state);
-        assert.equal(Boolean(row(view, t.menuBarIslandDarkPopups)?.props.open), islandShown || usageSeparate, state);
-      }
-  const view = fixture("island", { menuBarMusic: true, aiUsage: true });
-  const unmount = await view.mount();
-  try {
-    const control = (label) => [...elements(view.body())].find((node) =>
-      node.props.label === label && typeof node.props.onChange === "function");
-    assert.equal(control(t.menuBarPlayerStyle).props.value, "classic");
-    assert.deepEqual(control(t.menuBarPlayerStyle).props.options.map((option) => option.value), ["classic", "card"]);
-    assert.equal(control(t.menuBarIslandMerged).props.checked, false);
-    assert.equal(control(t.menuBarIslandDarkPopups).props.checked, true);
-    assert.equal(control(t.menuBarIslandAiNotices).props.checked, false);
-    assert.equal(control(t.menuBarShelf).props.checked, false);
-    for (const [label, value, patch] of [
-      [t.menuBarPlayerStyle, "card", { menuBarPlayerStyle: "card" }],
-      [t.menuBarIslandMerged, true, { menuBarIslandMerged: true }],
-      [t.menuBarIslandDarkPopups, false, { menuBarIslandDarkPopups: false }],
-      [t.menuBarIslandAiNotices, true, { menuBarIslandAiNotices: true }],
-      [t.menuBarShelf, true, { menuBarShelf: true }],
-    ]) {
-      view.change(label, value);
-      view.fire(32);
-      await settle();
-      assert.deepEqual(view.calls.at(-1), patch);
-    }
-  } finally { unmount(); }
-});
-
-test("music visualizer previews only the equalizer bars and follows the toggle", () => {
-  for (const style of ["notch", "bubble"]) for (const enabled of [false, true]) {
-    const html = renderToStaticMarkup(fixture("island", {
-      menuBar: true,
-      menuBarMusic: true,
-      menuBarIslandStyle: style,
-      menuBarMusicVisualizer: enabled,
-    }).body());
-    const preview = html.match(/<span class="preview-visualizer"[^>]*>(.*?)<\/span><\/span>/)?.[1];
-    assert.equal(preview, '<span class="viz-bars"><i></i><i></i><i></i><i></i>', "only the bars, no title or artwork");
-    assert.equal(/class="preview-visualizer" data-on=""/.test(html), enabled);
-  }
 });
 
 test("the menu bar icon starts as Windows and a refused picture says why without saving", async () => {
@@ -1296,45 +1053,6 @@ test("Liquid Glass replaces Aurora and previews both palettes for the dock and m
     await settle();
     assert.deepEqual(view.calls, [{ appearance: "liquidGlass" }]);
     assert.ok(view.themes.every((theme) => theme === null));
-  } finally { unmount(); }
-});
-
-test("the menu bar shares the dock theme until given its own, which saves on its own key", async () => {
-  for (const language of Object.keys(texts)) {
-    const view = fixture("appearance", { language, appearance: "liquidGlass", menuBarAppearance: undefined });
-    const nodes = [...elements(view.body())];
-    const same = nodes.find((node) => node.props.label === texts[language].menuBarThemeSame && "checked" in node.props);
-    assert.equal(same.props.checked, true);
-    const second = nodes.find((node) => node.props.label === texts[language].menuBarTheme && node.props.options);
-    assert.equal(second.props.value, "liquidGlass", "the closed picker shows the dock's theme");
-    const row = nodes.find((node) => node.props.label === texts[language].menuBarTheme && "open" in node.props);
-    assert.equal(row.props.open, false);
-  }
-
-  const view = fixture("appearance", { appearance: "liquidGlass", menuBarAppearance: null });
-  const unmount = await view.mount();
-  try {
-    view.change(texts.en.menuBarThemeSame, false);
-    view.fire(32);
-    await settle();
-    // Starts from the dock's theme: nothing changes until another is picked.
-    assert.deepEqual(view.calls, [{ menuBarAppearance: "liquidGlass" }]);
-    const nodes = [...elements(view.body())];
-    assert.ok(nodes.find((node) => node.props.label === texts.en.themeDock && node.props.options));
-    assert.equal(nodes.find((node) => node.props.label === texts.en.menuBarTheme && "open" in node.props).props.open, true);
-    view.change(texts.en.menuBarTheme, "dark");
-    view.fire(32);
-    await settle();
-    assert.deepEqual(view.calls.at(-1), { menuBarAppearance: "dark" });
-    // The dock's picker still saves only the dock's theme.
-    view.change(texts.en.themeDock, "light");
-    view.fire(32);
-    await settle();
-    assert.deepEqual(view.calls.at(-1), { appearance: "light" });
-    view.change(texts.en.menuBarThemeSame, true);
-    view.fire(32);
-    await settle();
-    assert.deepEqual(view.calls.at(-1), { menuBarAppearance: null });
   } finally { unmount(); }
 });
 
@@ -1971,4 +1689,103 @@ test("segmented radios and outer window clip prevent focus-scrolling the sidebar
   assert.match(css, /\.content-body\s*\{[^}]*position:\s*relative;/s);
   assert.match(css, /\.segment\s*\{[^}]*position:\s*relative;/s);
   assert.match(css, /\.sr-only,\s*\.visual-choice input\s*\{[^}]*top:\s*0;[^}]*inset-inline-start:\s*0;/s);
+});
+
+// Mac Island & Dock: the island's page, the menu bar's absence, one theme.
+
+const islandToggle = (view, label) => [...elements(view.render())].find((node) => node.props.label === label && typeof node.props.onChange === "function");
+
+test("there is no menu bar page: the island is the top bar", () => {
+  for (const language of Object.keys(texts)) {
+    const view = fixture("appearance", { language });
+    const html = renderToStaticMarkup(view.render());
+    assert.ok(!html.includes(`>${renderToStaticMarkup(React.createElement("span", null, texts[language].menuBar)).slice(6, -7)}<`), language);
+    assert.ok(html.includes(texts[language].island.replace("&", "&amp;")), language);
+  }
+});
+
+test("Appearance has one theme for everything and no separate menu bar theme", () => {
+  for (const language of Object.keys(texts)) {
+    const view = fixture("appearance", { language, menuBarAppearance: "dark" });
+    const html = renderToStaticMarkup(view.body());
+    const escape = (text) => renderToStaticMarkup(React.createElement("span", null, text)).slice(6, -7);
+    assert.ok(!html.includes(escape(texts[language].menuBarThemeSame)), language);
+    assert.ok(html.includes(escape(texts[language].midThemeShared)), language);
+  }
+});
+
+test("the island page shows the island's state, its switches and Faisca's, in every language", async () => {
+  for (const language of Object.keys(texts)) {
+    const view = fixture("macIsland", { language });
+    await view.mount();
+    const html = renderToStaticMarkup(view.render());
+    const t = texts[language];
+    const escape = (text) => renderToStaticMarkup(React.createElement("span", null, text)).slice(6, -7);
+    for (const key of ["midIslandRunning", "midIslandShow", "midIslandAll", "midIslandLive", "midPetGroup", "midPetOn", "midPetCare", "midPetGames", "midPetSounds", "midPetDance", "midPetFollow", "midPetReacts", "midPetMoodColor", "midPetGlow", "midPetMore"]) {
+      assert.ok(html.includes(escape(t[key])), `${language}: ${key}`);
+    }
+  }
+});
+
+test("the island's state explains a missing island, Windhawk's copy and a stopped island", async () => {
+  const cases = [
+    [{ installed: false }, "midIslandMissing"],
+    [{ windhawk: true, running: false }, "midIslandWindhawk"],
+    [{ running: false }, "midIslandStopped"],
+  ];
+  for (const [island, key] of cases) {
+    const view = fixture("macIsland", {}, undefined, { island });
+    await view.mount();
+    const html = renderToStaticMarkup(view.render());
+    assert.ok(html.includes(renderToStaticMarkup(React.createElement("span", null, texts.en[key])).slice(6, -7)), key);
+  }
+  const hidden = fixture("macIsland", { island: { showIsland: 0 } }, undefined, { island: { running: false } });
+  await hidden.mount();
+  assert.ok(renderToStaticMarkup(hidden.render()).includes(texts.en.midIslandHidden));
+});
+
+test("showing the island saves only the island section, keeping its other settings", async () => {
+  const view = fixture("macIsland", { island: { showIsland: 1, "hiding.autoHide": 1 } });
+  await view.mount();
+  assert.equal(islandToggle(view, texts.en.midIslandShow).props.checked, true);
+  view.change(texts.en.midIslandShow, false);
+  assert.deepEqual(view.calls, [{ island: { showIsland: 0, "hiding.autoHide": 1 } }]);
+  assert.deepEqual(view.native, []);
+});
+
+test("Faisca's switches read the island's saved values, defaults included, and each saves only itself", async () => {
+  const view = fixture("macIsland", {}, undefined, { island: { values: { islandPet: 1, islandPetSounds: 1 } } });
+  await view.mount();
+  assert.equal(islandToggle(view, texts.en.midPetOn).props.checked, true);
+  assert.equal(islandToggle(view, texts.en.midPetSounds).props.checked, true);
+  assert.equal(islandToggle(view, texts.en.midPetCare).props.checked, false, "care is off unless saved on");
+  assert.equal(islandToggle(view, texts.en.midPetDance).props.checked, true, "dancing is on by default");
+  view.change(texts.en.midPetCare, true);
+  await settle();
+  view.change(texts.en.midPetSounds, false);
+  await settle();
+  assert.deepEqual(view.native, [["island_set", { name: "islandPetCare", value: 1 }], ["island_set", { name: "islandPetSounds", value: 0 }]]);
+  assert.deepEqual(view.calls, [], "the island's own choices never go through config.json");
+});
+
+test("with Faisca off, her other switches wait; the island's buttons call the island", async () => {
+  const view = fixture("macIsland", {}, undefined, { island: { values: { islandPet: 0 } } });
+  await view.mount();
+  assert.equal(islandToggle(view, texts.en.midPetOn).props.disabled, false);
+  assert.equal(islandToggle(view, texts.en.midPetGames).props.disabled, true);
+  view.button(texts.en.midIslandOpen);
+  await settle();
+  view.button(texts.en.midIslandRestartButton);
+  await settle();
+  assert.deepEqual(view.native, [["island_open_settings"], ["island_restart"]]);
+});
+
+test("Windhawk's copy running or no island installed: its buttons wait", async () => {
+  for (const island of [{ windhawk: true, running: false }, { installed: false }]) {
+    const view = fixture("macIsland", {}, undefined, { island });
+    await view.mount();
+    const buttons = [...elements(view.render())].filter((node) => node.type === "button");
+    assert.ok(buttons.length >= 2);
+    assert.ok(buttons.every((button) => button.props.disabled), JSON.stringify(island));
+  }
 });

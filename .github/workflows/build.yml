@@ -1,0 +1,173 @@
+name: Build
+
+# Builds Mac Island & Dock for Windows 10 and 11, runs every test, makes the
+# installer, then installs and starts it on a Windows 10-style and a Windows
+# 11-style machine (with screenshots). A tag like v1.0.0 publishes a release.
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  LLVM_MINGW: '20261215'
+  CARGO_TERM_COLOR: never
+
+jobs:
+  build:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: dock-src/apps/settings/pnpm-lock.yaml
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: dock-src
+
+      - name: Version
+        id: version
+        shell: pwsh
+        run: |
+          $v = (Select-String -Path dock-src/Cargo.toml -Pattern '^version\s*=\s*"([^"]+)"').Matches[0].Groups[1].Value
+          if ($env:GITHUB_REF -like 'refs/tags/v*') { $v = $env:GITHUB_REF_NAME.Substring(1) }
+          "version=$v" >> $env:GITHUB_OUTPUT
+
+      # ---- The island (C++), with LLVM-MinGW and generated C++/WinRT headers.
+      - name: Island compiler
+        shell: pwsh
+        run: |
+          $name = "llvm-mingw-$env:LLVM_MINGW-ucrt-x86_64"
+          Invoke-WebRequest "https://github.com/mstorsjo/llvm-mingw/releases/download/$env:LLVM_MINGW/$name.zip" -OutFile lm.zip
+          Expand-Archive lm.zip -DestinationPath .
+          Move-Item $name toolchain
+          $versions = (Invoke-RestMethod https://api.nuget.org/v3-flatcontainer/microsoft.windows.cppwinrt/index.json).versions |
+            Where-Object { $_ -notmatch '-' }
+          $cw = $versions[-1]
+          Invoke-WebRequest "https://api.nuget.org/v3-flatcontainer/microsoft.windows.cppwinrt/$cw/microsoft.windows.cppwinrt.$cw.nupkg" -OutFile cppwinrt.zip
+          Expand-Archive cppwinrt.zip -DestinationPath cppwinrt
+          & .\cppwinrt\bin\cppwinrt.exe -in local -out toolchain\winrt
+          if ($LASTEXITCODE -ne 0) { throw 'cppwinrt failed' }
+          & toolchain\bin\x86_64-w64-mingw32-clang++.exe --version
+
+      - name: Build the island
+        shell: pwsh
+        run: ./build.ps1
+
+      # ---- The dock and Settings (Rust), Muelle's own way (MSVC).
+      - name: Settings front end (tests, then build)
+        working-directory: dock-src/apps/settings
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm test
+          pnpm build
+
+      - name: Rust format
+        working-directory: dock-src
+        run: cargo fmt --all --check
+
+      - name: Rust lints
+        working-directory: dock-src
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Rust tests
+        working-directory: dock-src
+        run: cargo test --workspace
+
+      - name: Build the dock and Settings
+        working-directory: dock-src
+        run: cargo build --release -p muelle -p muelle-hook -p muelle-settings
+
+      - name: Muelle's installer checks (taskbar restore)
+        shell: pwsh
+        working-directory: dock-src
+        run: ./scripts/Test-TaskbarRestore.ps1
+
+      # ---- The installer.
+      - name: Installer
+        shell: pwsh
+        run: |
+          if (-not (Get-Command makensis -ErrorAction SilentlyContinue)) {
+            $nsis = 'C:\Program Files (x86)\NSIS'
+            if (-not (Test-Path "$nsis\makensis.exe")) { choco install nsis -y --no-progress | Out-Null }
+            $env:PATH = "$nsis;$env:PATH"
+          }
+          $stage = New-Item -ItemType Directory -Force stage
+          $rel = 'dock-src\target\release'
+          Copy-Item "$rel\muelle.exe", "$rel\muelle_hook.dll", "$rel\muelle-settings.exe", 'dist\MacIsland.exe' $stage
+          Copy-Item LICENSE "$stage\LICENSE.txt"
+          Copy-Item dock-src\LICENSE "$stage\LICENSE-Muelle.txt"
+          Copy-Item dock-src\assets\brand\muelle.ico "$stage\setup.ico"
+          $v = '${{ steps.version.outputs.version }}'
+          & makensis /V2 "/DVERSION=$v" "/DSTAGE=..\stage" "/DOUTFILE=..\dist\MacIslandDock-Setup.exe" packaging\installer.nsi
+          if ($LASTEXITCODE -ne 0) { throw 'makensis failed' }
+          Compress-Archive -Path "$stage\*" -DestinationPath "dist\MacIslandDock-portable.zip" -Force
+          Get-ChildItem dist | Format-Table Name, Length
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MacIslandDock
+          path: |
+            dist/MacIslandDock-Setup.exe
+            dist/MacIslandDock-portable.zip
+
+  # Installs, starts, checks, screenshots and uninstalls it. Windows Server
+  # 2022 has the Windows 10 shell; Windows Server 2025 shares Windows 11's
+  # (24H2) code base.
+  try:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2022
+            name: windows-10-style
+          - os: windows-2025
+            name: windows-11-style
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: packaging
+      - uses: actions/download-artifact@v4
+        with:
+          name: MacIslandDock
+          path: dist
+      - name: Install, start, check, uninstall
+        shell: pwsh
+        env:
+          MACISLAND_LOG: '1'
+        run: ./packaging/Test-Install.ps1 -Setup dist\MacIslandDock-Setup.exe -Out shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: try-${{ matrix.name }}
+          path: shots
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build, try]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: MacIslandDock
+          path: dist
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/MacIslandDock-Setup.exe dist/MacIslandDock-portable.zip \
+            --repo "$GITHUB_REPOSITORY" --title "Mac Island & Dock ${GITHUB_REF_NAME#v}" \
+            --notes "Download **MacIslandDock-Setup.exe** and run it (Windows 10 or 11, 64-bit). No administrator rights needed."

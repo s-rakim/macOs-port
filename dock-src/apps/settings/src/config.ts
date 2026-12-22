@@ -141,6 +141,8 @@ export type IconProblem = "format" | "size" | "square" | "dimensions" | "save";
 /** Mirrors `muelle_config::Config`. */
 export interface Config {
   version: number;
+  /** Mac Island & Dock: the island's settings (MacIsland.exe reads them). */
+  island?: Record<string, unknown>;
   pinned: string[];
   recent: string[];
   autoHide: boolean;

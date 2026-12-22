@@ -14,3 +14,7 @@ node_modules/
 *.res
 *.o
 *.log
+# CI scratch
+/stage/
+/cppwinrt/
+*.zip

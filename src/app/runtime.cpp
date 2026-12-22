@@ -26,6 +26,7 @@
 BOOL WhTool_ModInit();
 void WhTool_ModUninit();
 void WhTool_ModSettingsChanged();
+void OpenIslandSettingsFromPanel();
 extern HANDLE g_toolModProcessMutex;
 
 struct ShimKV {
@@ -227,8 +228,88 @@ std::wstring ReadUtf8File(const std::wstring& path) {
     return text;
 }
 
-// The island's settings: the mod's defaults, then what Windhawk had, then the
-// "island" section of config.json.
+// ---------------------------------------------------------------------------
+// Windhawk's copy of the mod, taken over once: its settings are kept in
+// HKCU\Software\MacIslandDock\WindhawkSettings (read under config.json's
+// "island" section), and its saved values become ours (see SeedStorage). So
+// the island starts where the mod left off, and Windhawk can then go.
+
+constexpr wchar_t kWindhawkSettingsKey[] =
+    L"SOFTWARE\\Windhawk\\Engine\\Mods\\mac-island-dock\\Settings";
+constexpr wchar_t kWindhawkStorageKey[] =
+    L"SOFTWARE\\Windhawk\\Engine\\ModsWritable\\mac-island-dock\\LocalStorage";
+constexpr wchar_t kImportedKey[] = L"Software\\MacIslandDock\\WindhawkSettings";
+
+void ImportWindhawkSettings() {
+    HKEY existing = nullptr;
+    if (RegOpenKeyExW(HKEY_CURRENT_USER, kImportedKey, 0, KEY_READ, &existing) ==
+        ERROR_SUCCESS) {
+        RegCloseKey(existing);
+        return;
+    }
+    HKEY dest = nullptr;
+    if (RegCreateKeyExW(HKEY_CURRENT_USER, kImportedKey, 0, nullptr, 0, KEY_WRITE, nullptr,
+                        &dest, nullptr) != ERROR_SUCCESS) {
+        return;
+    }
+    HKEY src = nullptr;
+    if (RegOpenKeyExW(HKEY_LOCAL_MACHINE, kWindhawkSettingsKey, 0,
+                      KEY_READ | KEY_WOW64_64KEY, &src) == ERROR_SUCCESS) {
+        for (DWORD i = 0;; i++) {
+            WCHAR name[512];
+            DWORD nameChars = ARRAYSIZE(name);
+            BYTE data[8192];
+            DWORD type = 0, size = sizeof(data) - sizeof(WCHAR);
+            LONG r = RegEnumValueW(src, i, name, &nameChars, nullptr, &type, data, &size);
+            if (r == ERROR_NO_MORE_ITEMS) {
+                break;
+            }
+            if (r != ERROR_SUCCESS) {
+                continue;
+            }
+            std::wstring value;
+            if (type == REG_DWORD && size == sizeof(DWORD)) {
+                value = std::to_wstring((int)*(DWORD*)data);
+            } else if (type == REG_SZ || type == REG_EXPAND_SZ) {
+                data[size] = 0;
+                data[size + 1] = 0;
+                value = (const wchar_t*)data;
+            } else {
+                continue;
+            }
+            RegSetValueExW(dest, name, 0, REG_SZ, (const BYTE*)value.c_str(),
+                           (DWORD)((value.size() + 1) * sizeof(WCHAR)));
+        }
+        RegCloseKey(src);
+    }
+    RegCloseKey(dest);
+}
+
+void ReadImportedSettings(std::map<std::wstring, std::wstring>* settings) {
+    HKEY key = nullptr;
+    if (RegOpenKeyExW(HKEY_CURRENT_USER, kImportedKey, 0, KEY_READ, &key) != ERROR_SUCCESS) {
+        return;
+    }
+    for (DWORD i = 0;; i++) {
+        WCHAR name[512];
+        DWORD nameChars = ARRAYSIZE(name);
+        WCHAR data[4096];
+        DWORD type = 0, size = sizeof(data) - sizeof(WCHAR);
+        LONG r = RegEnumValueW(key, i, name, &nameChars, nullptr, &type, (BYTE*)data, &size);
+        if (r == ERROR_NO_MORE_ITEMS) {
+            break;
+        }
+        if (r == ERROR_SUCCESS && type == REG_SZ) {
+            data[size / sizeof(WCHAR)] = L'\0';
+            (*settings)[name] = data;
+        }
+    }
+    RegCloseKey(key);
+}
+
+// The island's settings: the mod's defaults, then what Windhawk had (built in,
+// then taken over at the first start), then the "island" section of
+// config.json.
 std::map<std::wstring, std::wstring> ReadSettings(std::wstring* appearance) {
     std::map<std::wstring, std::wstring> settings;
     for (const ShimKV& kv : kIslandDefaults) {
@@ -239,6 +320,7 @@ std::map<std::wstring, std::wstring> ReadSettings(std::wstring* appearance) {
             settings[kv.key] = kv.value;
         }
     }
+    ReadImportedSettings(&settings);
     std::wstring text = ReadUtf8File(g_configPath);
     if (!text.empty()) {
         std::map<std::wstring, std::wstring> all;
@@ -256,6 +338,9 @@ std::map<std::wstring, std::wstring> ReadSettings(std::wstring* appearance) {
             }
         }
     }
+    // The dock is Mac Island & Dock's own (muelle.exe) on Windows 10 and 11
+    // alike: the mod's Windows 11 dock stays off, or there would be two.
+    settings[L"taskbarMode"] = L"windows";
     return settings;
 }
 
@@ -352,6 +437,26 @@ void SeedStorage() {
     if (!key) {
         return;
     }
+    // Windhawk's saved values, when the mod is there: all of them, as they are.
+    HKEY windhawk = nullptr;
+    bool fromWindhawk = false;
+    if (RegOpenKeyExW(HKEY_LOCAL_MACHINE, kWindhawkStorageKey, 0, KEY_READ | KEY_WOW64_64KEY,
+                      &windhawk) == ERROR_SUCCESS) {
+        fromWindhawk = RegCopyTreeW(windhawk, nullptr, key) == ERROR_SUCCESS;
+        RegCloseKey(windhawk);
+    }
+    // Faísca and her care start on (both off in the mod), unless they were
+    // chosen in Windhawk.
+    for (PCWSTR name : {L"islandPet", L"islandPetCare"}) {
+        if (RegQueryValueExW(key, name, nullptr, nullptr, nullptr, nullptr) != ERROR_SUCCESS) {
+            DWORD on = 1;
+            RegSetValueExW(key, name, 0, REG_DWORD, (const BYTE*)&on, sizeof(on));
+        }
+    }
+    if (fromWindhawk) {
+        RegCloseKey(key);
+        return;
+    }
     for (const ShimStoredValue& v : kSeedStorage) {
         if (!v.name) {
             continue;
@@ -384,7 +489,6 @@ void Shutdown() {
 
 // The island's own settings window, opened on the island's thread: a
 // message hook for that thread sees our message and opens it there.
-void OpenIslandSettingsFromPanel();  // (the island's)
 UINT g_openSettingsMsg;
 HHOOK g_openSettingsHook;
 
@@ -727,6 +831,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
         return 2;
     }
 
+    ImportWindhawkSettings();
     SeedStorage();
     LoadSettings();
 
