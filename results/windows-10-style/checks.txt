@@ -1,12 +1,12 @@
 **********************
 PowerShell transcript start
-Start time: 20261222021811
+Start time: 20261222023219
 Username: runnervm4wwbs\runneradmin
 RunAs User: runnervm4wwbs\runneradmin
 Configuration Name: 
 Machine: runnervm4wwbs (Microsoft Windows NT 10.0.20348.0)
-Host Application: C:\Program Files\PowerShell\7\pwsh.dll -command . 'D:\a\_temp\9f9b7891-0808-430e-a193-d36161e07fe8.ps1'
-Process ID: 1120
+Host Application: C:\Program Files\PowerShell\7\pwsh.dll -command . 'D:\a\_temp\d5353845-2135-4e93-b407-00a319578f42.ps1'
+Process ID: 6608
 PSVersion: 7.6.11
 PSEdition: Core
 GitCommitId: 7.6.11
@@ -45,5 +45,5 @@ ok    the Windows taskbar is back
 screenshot: 3-after-uninstall.png
 **********************
 PowerShell transcript end
-End time: 20261222021901
+End time: 20261222023310
 **********************
