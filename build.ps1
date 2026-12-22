@@ -45,7 +45,11 @@ function Compile($src, $obj, $extra) {
 python "$root\tools\gen_defaults.py" "$root\src\island\mac-island-dock.wh.cpp" "$root\src\app\defaults.inc"
 if (-not (Test-Path "$root\src\app\seed.inc")) { python "$root\tools\import_windhawk.py" "$root\src\app\seed.inc" }
 
-Compile 'src\island\mac-island-dock.wh.cpp' 'island.o' @('-include', 'windhawk_api.h', '-Wno-everything')
+# The mod's text points at Windhawk in a few places; the standalone app's copy
+# points at its own Settings (tools\patch_island.py; the mod's file is unchanged).
+python "$root\tools\patch_island.py" "$root\src\island\mac-island-dock.wh.cpp" "$build\island.cpp"
+if ($LASTEXITCODE -ne 0) { throw 'patch_island.py failed' }
+Compile 'build\island.cpp' 'island.o' @('-include', 'windhawk_api.h', '-Wno-everything')
 Compile 'src\app\runtime.cpp' 'runtime.o' @('-Wall', '-Wno-unused-parameter', '-Wno-missing-field-initializers')
 
 python "$root\tools\make_res.py" "$build\island.res" --manifest "$root\src\app\app.manifest" --version 3.5.0.0 `

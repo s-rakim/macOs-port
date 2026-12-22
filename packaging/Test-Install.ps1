@@ -9,12 +9,21 @@ param(
     [int]$Settle = 25
 )
 $ErrorActionPreference = 'Stop'
+trap {
+    if ($env:GITHUB_ACTIONS) { Write-Host "::error title=Install test stopped::$($_.Exception.Message) (line $($_.InvocationInfo.ScriptLineNumber))" }
+    break
+}
 New-Item -ItemType Directory -Force $Out | Out-Null
 $Out = (Resolve-Path $Out).Path
+Start-Transcript -Path (Join-Path $Out 'checks.txt') -Force | Out-Null
 $failures = [System.Collections.Generic.List[string]]::new()
 function Test-Step([string]$what, [bool]$ok) {
     Write-Host ("{0}  {1}" -f ($(if ($ok) { 'ok  ' } else { 'FAIL' })), $what)
-    if (-not $ok) { $failures.Add($what) }
+    if (-not $ok) {
+        $failures.Add($what)
+        # Shown on the run's summary page (and its check annotations).
+        if ($env:GITHUB_ACTIONS) { Write-Host "::error title=Install check::$what" }
+    }
 }
 
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
@@ -53,6 +62,16 @@ foreach ($file in 'muelle.exe', 'muelle_hook.dll', 'muelle-settings.exe', 'MacIs
 $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\MacIslandDock'
 Test-Step 'listed in Apps & features' (Test-Path $key)
 Test-Step 'Start menu shortcut' (Test-Path (Join-Path ([Environment]::GetFolderPath('Programs')) 'Mac Island & Dock.lnk'))
+
+# The island's first-run assistant would cover the dock in the screenshots:
+# mark it seen, as an island taken over from Windhawk already has.
+$sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+$storage = 'HKCU:\Software\MacIslandDock\LocalStorage'
+New-Item -Force $storage | Out-Null
+New-ItemProperty -Force $storage -Name "setupDone_$sid" -Value '3.5.0' -PropertyType String | Out-Null
+New-ItemProperty -Force $storage -Name "whatsNewTold_$sid" -Value '3.5.0' -PropertyType String | Out-Null
+New-ItemProperty -Force $storage -Name 'islandPet' -Value 1 -PropertyType DWord | Out-Null
+New-ItemProperty -Force $storage -Name 'islandPetCare' -Value 1 -PropertyType DWord | Out-Null
 
 # ---- Start the dock: it starts the island.
 Start-Process (Join-Path $dir 'muelle.exe') -WorkingDirectory $dir
@@ -94,6 +113,7 @@ $tray = [Win]::FindWindowW('Shell_TrayWnd', $null)
 Test-Step 'the Windows taskbar is back' ($tray -ne [IntPtr]::Zero -and [Win]::IsWindowVisible($tray))
 Save-Screen '3-after-uninstall'
 
+Stop-Transcript | Out-Null
 if ($failures.Count) {
     throw "$($failures.Count) check(s) failed: $($failures -join '; ')"
 }
