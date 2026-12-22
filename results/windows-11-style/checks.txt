@@ -1,0 +1,49 @@
+**********************
+PowerShell transcript start
+Start time: 20261222021817
+Username: runnervm8z2it\runneradmin
+RunAs User: runnervm8z2it\runneradmin
+Configuration Name: 
+Machine: runnervm8z2it (Microsoft Windows NT 10.0.26100.0)
+Host Application: C:\Program Files\PowerShell\7\pwsh.dll -command . 'D:\a\_temp\b4dfafd5-58b6-4d82-b5a6-963b976d9eb6.ps1'
+Process ID: 5840
+PSVersion: 7.6.11
+PSEdition: Core
+GitCommitId: 7.6.11
+OS: Microsoft Windows 10.0.26100
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+Windows: Microsoft Windows Server 2025 Datacenter 10.0.26100
+screenshot: 0-before.png
+ok    installer exit code 0 (was 0)
+ok    installed muelle.exe
+ok    installed muelle_hook.dll
+ok    installed muelle-settings.exe
+ok    installed MacIsland.exe
+ok    installed uninstall.exe
+ok    listed in Apps & features
+ok    Start menu shortcut
+ok    the dock runs
+ok    the island runs
+ok    the island's host window
+ok    the island's window
+screenshot: 1-dock-and-island.png
+ok    Settings opens
+screenshot: 2-settings.png
+ok    the dock still runs
+ok    the island still runs
+ok    uninstaller exit code 0 (was 0)
+ok    the dock stopped
+ok    the island stopped
+ok    program files removed
+ok    removed from Apps & features
+ok    the Windows taskbar is back
+screenshot: 3-after-uninstall.png
+**********************
+PowerShell transcript end
+End time: 20261222021916
+**********************
