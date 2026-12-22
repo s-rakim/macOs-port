@@ -2,7 +2,8 @@ name: Build
 
 # Builds Mac Island & Dock for Windows 10 and 11, runs every test, makes the
 # installer, then installs and starts it on a Windows 10-style and a Windows
-# 11-style machine (with screenshots). A tag like v1.0.0 publishes a release.
+# 11-style machine (with screenshots). When all of that passes on main, the
+# version in VERSION is published as a release (once; GitHub makes its tag).
 
 on:
   push:
@@ -40,7 +41,7 @@ jobs:
         id: version
         shell: pwsh
         run: |
-          $v = (Select-String -Path dock-src/Cargo.toml -Pattern '^version\s*=\s*"([^"]+)"').Matches[0].Groups[1].Value
+          $v = (Get-Content VERSION -Raw).Trim()
           if ($env:GITHUB_REF -like 'refs/tags/v*') { $v = $env:GITHUB_REF_NAME.Substring(1) }
           "version=$v" >> $env:GITHUB_OUTPUT
 
@@ -168,10 +169,13 @@ jobs:
         run: ./packaging/Publish-Results.ps1 ${{ matrix.name }} shots
 
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
     needs: [build, try]
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: packaging
       - uses: actions/download-artifact@v4
         with:
           name: MacIslandDock
@@ -180,6 +184,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/MacIslandDock-Setup.exe dist/MacIslandDock-portable.zip \
-            --repo "$GITHUB_REPOSITORY" --title "Mac Island & Dock ${GITHUB_REF_NAME#v}" \
-            --notes "Download **MacIslandDock-Setup.exe** and run it (Windows 10 or 11, 64-bit). No administrator rights needed."
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then tag="$GITHUB_REF_NAME"; else tag="v$(tr -d '[:space:]' < VERSION)"; fi
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "$tag is already released; raise VERSION to publish a new one"
+            exit 0
+          fi
+          gh release create "$tag" dist/MacIslandDock-Setup.exe dist/MacIslandDock-portable.zip \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Mac Island & Dock ${tag#v}" \
+            --notes-file packaging/release-notes.md
